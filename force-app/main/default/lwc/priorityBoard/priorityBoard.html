@@ -1,0 +1,21 @@
+<template>
+    <section class="section">
+        <template if:true={isEmpty}>
+            <p class="empty">{emptyLabel}</p>
+        </template>
+        <template for:each={items} for:item="item">
+            <article key={item.recordId} class="card">
+                <div class="title-row">
+                    <h3>{item.name}</h3>
+                    <span class={item.badgeClass}>{item.badge}</span>
+                </div>
+                <p class="meta">{item.meta}</p>
+                <div class="track" aria-hidden="true">
+                    <div class="fill" style={item.barStyle}></div>
+                </div>
+                <p class="percent">{item.percentLabel}</p>
+                <button type="button" class="action" data-id={item.recordId} onclick={handleLog}>Log progress</button>
+            </article>
+        </template>
+    </section>
+</template>

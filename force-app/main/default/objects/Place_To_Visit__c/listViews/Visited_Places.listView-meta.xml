@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Visited_Places</fullName>
+    <columns>NAME</columns>
+    <columns>Trip__c</columns>
+    <columns>Category__c</columns>
+    <columns>Rating__c</columns>
+    <columns>Trip_Day__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Status__c</field>
+        <operation>equals</operation>
+        <value>Visited</value>
+    </filters>
+    <label>Visited</label>
+</ListView>

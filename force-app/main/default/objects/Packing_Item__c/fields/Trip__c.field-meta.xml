@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Trip__c</fullName>
+    <description>Trip this item is packed for.</description>
+    <inlineHelpText>Copy a previous trip to start a new list.</inlineHelpText>
+    <label>Trip</label>
+    <referenceTo>Trip__c</referenceTo>
+    <relationshipLabel>Packing Items</relationshipLabel>
+    <relationshipName>Packing_Items</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

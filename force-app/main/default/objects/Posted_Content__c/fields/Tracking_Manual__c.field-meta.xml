@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Tracking_Manual__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Set by Stop Tracking or Resume Tracking. The nightly sync keeps the chosen tracking status instead of deriving it from the post&apos;s age.</description>
+    <inlineHelpText>Ticked when you stopped or resumed tracking yourself. Untick to let the sync decide again.</inlineHelpText>
+    <label>Tracking Set Manually</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

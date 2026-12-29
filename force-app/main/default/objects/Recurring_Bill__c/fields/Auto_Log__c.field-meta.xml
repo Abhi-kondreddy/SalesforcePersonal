@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Auto_Log__c</fullName>
+    <defaultValue>false</defaultValue>
+    <inlineHelpText>Log the expense on the due date without asking. Use for auto-debits.</inlineHelpText>
+    <label>Log Automatically</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

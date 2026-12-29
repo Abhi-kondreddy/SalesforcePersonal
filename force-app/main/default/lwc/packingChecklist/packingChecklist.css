@@ -1,0 +1,6 @@
+.shell { max-width: 40rem; }
+.progress { font-weight: 700; color: #0e6ba8; }
+.actions { display: flex; justify-content: flex-end; margin-bottom: 0.75rem; }
+.add-row { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+h2 { font-size: 0.95rem; margin: 0.8rem 0 0.25rem; }
+.error { color: #ba0517; }

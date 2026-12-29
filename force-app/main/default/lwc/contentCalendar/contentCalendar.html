@@ -1,0 +1,36 @@
+<template>
+    <lightning-card title="Publishing calendar" icon-name="utility:event">
+        <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+        <template lwc:if={schedule}>
+            <div class="slds-p-horizontal_medium slds-p-bottom_small">
+                <lightning-badge label={overdueLabel} class={overdueClass}></lightning-badge>
+                <lightning-badge label={thisWeekLabel}></lightning-badge>
+                <lightning-badge label={unscheduledLabel}></lightning-badge>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">{cadenceLabel}</p>
+            </div>
+            <template lwc:if={hasRows}>
+                <lightning-datatable
+                    key-field="id"
+                    data={rows}
+                    columns={columns}
+                    draft-values={draftValues}
+                    onsave={handleSave}
+                    hide-checkbox-column
+                ></lightning-datatable>
+                <template lwc:if={saving}>
+                    <lightning-spinner alternative-text="Saving" size="small"></lightning-spinner>
+                </template>
+            </template>
+            <p lwc:else class="slds-p-horizontal_medium slds-text-color_weak">
+                Nothing scheduled. Set a Target Publish Date on an idea to see it here.
+            </p>
+        </template>
+        <template lwc:elseif={errorMessage}>
+            <p class="slds-p-horizontal_medium slds-text-color_error">{errorMessage}</p>
+        </template>
+        <template lwc:else>
+            <lightning-spinner alternative-text="Loading the calendar" size="small"></lightning-spinner>
+        </template>
+        <p slot="footer" class="slds-text-body_small">Edit a publish date in the table and save to reschedule. You get a reminder 3 days and 1 day before each date.</p>
+    </lightning-card>
+</template>

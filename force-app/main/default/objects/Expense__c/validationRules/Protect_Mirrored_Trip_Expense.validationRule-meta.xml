@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Protect_Mirrored_Trip_Expense</fullName>
+    <active>true</active>
+    <description>Stops direct edits to expenses mirrored from a trip. The sync sets a hierarchy custom setting to pass.</description>
+    <errorConditionFormula>AND(Is_Trip_Expense__c, NOT(Sync_Bypass__c), NOT($Setup.Trip_Expense_Sync_Setting__c.Bypass_Validation__c), OR(ISNEW(), ISCHANGED(Amount__c), ISCHANGED(Expense_Date__c), ISCHANGED(Expense_Category__c), ISCHANGED(Merchant__c), ISCHANGED(Payment_Method__c), ISCHANGED(Notes__c), ISCHANGED(Trip__c), ISCHANGED(Paid_From_Account__c), ISCHANGED(Recurring_Bill__c)))</errorConditionFormula>
+    <errorMessage>This expense comes from a trip. Change the trip expense instead.</errorMessage>
+</ValidationRule>

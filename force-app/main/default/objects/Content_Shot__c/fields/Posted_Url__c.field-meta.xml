@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Posted_Url__c</fullName>
+    <description>Link to the published video or photo.</description>
+    <inlineHelpText>YouTube, Instagram, or other public URL. Store the file itself outside Salesforce.</inlineHelpText>
+    <label>Posted URL</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Url</type>
+</CustomField>

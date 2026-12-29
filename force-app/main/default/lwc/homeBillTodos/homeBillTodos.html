@@ -1,0 +1,21 @@
+<template>
+    <lightning-card title="Bills to pay" icon-name="utility:moneybag">
+        <template for:each={rows} for:item="row">
+            <lightning-layout key={row.recordId} vertical-align="center" multiple-rows class="slds-p-horizontal_medium slds-p-vertical_x-small slds-border_bottom">
+                <lightning-layout-item size="12" small-device-size="6">
+                    <p class="slds-text-title_bold">{row.name}</p>
+                    <p class={row.timingClass}>{row.timing}</p>
+                </lightning-layout-item>
+                <lightning-layout-item size="4" small-device-size="2">
+                    <lightning-formatted-number value={row.billAmount} format-style="currency" currency-code={currencyCode} maximum-fraction-digits="0"></lightning-formatted-number>
+                </lightning-layout-item>
+                <lightning-layout-item size="8" small-device-size="4" class="slds-text-align_right">
+                    <lightning-button-group>
+                        <lightning-button label="Paid" icon-name="utility:check" data-id={row.recordId} onclick={handlePaid} disabled={busy}></lightning-button>
+                        <lightning-button label="Open bill" data-id={row.billId} onclick={handleOpenBill}></lightning-button>
+                    </lightning-button-group>
+                </lightning-layout-item>
+            </lightning-layout>
+        </template>
+    </lightning-card>
+</template>

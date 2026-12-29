@@ -1,0 +1,55 @@
+<template>
+    <div class={shellClass}>
+        <h2>{heading}</h2>
+        <template lwc:if={hasTrips}>
+            <template lwc:if={isLockedToTrip}>
+                <p class="locked-hint">Saved to this trip and to this month's expenses.</p>
+            </template>
+            <lightning-combobox
+                lwc:else
+                label="Trip"
+                value={tripId}
+                options={tripOptions}
+                onchange={handleTrip}
+            ></lightning-combobox>
+            <p class="locked-hint">{spendTypeHint}</p>
+            <div class="type-add">
+                <lightning-input label="Add a spend type for this trip" value={newTypeName} onchange={handleNewType}></lightning-input>
+                <lightning-button label="Add type" onclick={addType}></lightning-button>
+            </div>
+            <div class="chips" role="listbox" aria-label="Spend type">
+                <template for:each={spendTypes} for:item="type">
+                    <button key={type.value} type="button" class={type.className} data-type={type.value} onclick={selectType}>
+                        {type.label}
+                    </button>
+                </template>
+            </div>
+            <lightning-input
+                type="number"
+                label="Amount"
+                value={amount}
+                min="0"
+                step="0.01"
+                formatter="currency"
+                onchange={handleAmount}
+            ></lightning-input>
+            <lightning-combobox label="Payment" value={paymentMethod} options={paymentOptions} onchange={handlePayment}></lightning-combobox>
+            <template lwc:if={hasAccounts}>
+                <lightning-combobox label="Paid from" value={paidFromAccountId} options={accountOptions} onchange={handleAccount}></lightning-combobox>
+            </template>
+            <lightning-input label="Merchant" value={merchant} onchange={handleMerchant}></lightning-input>
+            <template lwc:if={isLockedToTrip}>
+                <lightning-button label={moreLabel} onclick={toggleMore}></lightning-button>
+            </template>
+            <template lwc:if={showDetails}>
+                <lightning-input type="date" label="Date" value={expenseDate} onchange={handleDate}></lightning-input>
+                <lightning-input label="Notes" value={notes} onchange={handleNotes}></lightning-input>
+            </template>
+            <template lwc:if={isLockedToTrip}>
+                <lightning-button variant="brand" label="Save expense" onclick={save} disabled={isSaving}></lightning-button>
+            </template>
+            <lightning-button lwc:else variant="brand" label="Save expense" onclick={save} disabled={isSaving}></lightning-button>
+        </template>
+        <p lwc:else class="muted">Create a trip before logging spending.</p>
+    </div>
+</template>

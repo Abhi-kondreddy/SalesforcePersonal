@@ -1,0 +1,17 @@
+<template>
+    <lightning-modal-header label={header}></lightning-modal-header>
+    <lightning-modal-body>
+        <template if:true={isExpense}>
+            <c-quick-expense-logger category-id={categoryId}></c-quick-expense-logger>
+        </template>
+        <template if:true={isFitness}>
+            <c-quick-fitness-logger initial-mode={fitnessMode}></c-quick-fitness-logger>
+        </template>
+        <template if:true={isTodo}>
+            <c-todo-quick-add todo={todo} onsaved={handleSaved}></c-todo-quick-add>
+        </template>
+        <template if:true={isIdea}>
+            <c-content-idea-quick-add onsaved={handleSaved}></c-content-idea-quick-add>
+        </template>
+    </lightning-modal-body>
+</template>

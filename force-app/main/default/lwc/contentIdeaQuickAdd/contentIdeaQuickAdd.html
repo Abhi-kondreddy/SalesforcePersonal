@@ -1,0 +1,25 @@
+<template>
+    <div class="slds-form" role="list">
+        <lightning-input label="Working title" value={name} required onchange={handleName} class="slds-m-bottom_small"></lightning-input>
+        <lightning-radio-group
+            name="format"
+            label="Format"
+            type="button"
+            options={formatOptions}
+            value={format}
+            onchange={handleFormat}
+            class="slds-m-bottom_small"
+        ></lightning-radio-group>
+        <lightning-textarea
+            label="Hook"
+            value={hook}
+            placeholder="What grabs attention in the first seconds?"
+            onchange={handleHook}
+            class="slds-m-bottom_small"
+        ></lightning-textarea>
+        <template lwc:if={errorMessage}>
+            <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+        </template>
+        <lightning-button variant="brand" label="Save idea" onclick={handleSave} disabled={isSaving} stretch></lightning-button>
+    </div>
+</template>

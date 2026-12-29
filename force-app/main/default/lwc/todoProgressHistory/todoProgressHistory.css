@@ -1,0 +1,53 @@
+:host {
+    display: block;
+}
+
+.history {
+    padding: 0.25rem 0 1rem;
+}
+
+.title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+h2 {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 0.9rem 1rem;
+    margin-top: 0.7rem;
+    box-shadow: 0 8px 24px rgba(16, 36, 62, 0.06);
+}
+
+.meta,
+.empty {
+    margin: 0.35rem 0 0;
+    color: #5f6b7a;
+}
+
+.badge {
+    border-radius: 999px;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+}
+
+.badge-good {
+    background: #e8f6ed;
+    color: #2e844a;
+}
+
+.badge-bad {
+    background: #fdecee;
+    color: #ba0517;
+}
+
+.error {
+    color: #ba0517;
+}

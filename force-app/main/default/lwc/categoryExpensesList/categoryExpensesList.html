@@ -1,0 +1,164 @@
+<template>
+    <lightning-card title="Expenses" icon-name="standard:orders">
+        <div slot="actions">
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                alternative-text="Refresh expenses"
+                title="Refresh expenses"
+                onclick={handleRefresh}
+            ></lightning-button-icon>
+        </div>
+
+        <div class="ledger-body">
+            <template lwc:if={isDeleting}>
+                <lightning-spinner alternative-text="Updating expenses" size="small"></lightning-spinner>
+            </template>
+
+            <section class="summary-strip" aria-label="Filtered expense totals">
+                <div class="summary-stat">
+                    <span class="summary-label">Total</span>
+                    <span class="summary-value">
+                        <lightning-formatted-number
+                            value={filteredTotal}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </span>
+                </div>
+                <div class="summary-stat">
+                    <span class="summary-label">Count</span>
+                    <span class="summary-value">{expenseCount}</span>
+                </div>
+                <div class="summary-stat">
+                    <span class="summary-label">Average</span>
+                    <span class="summary-value">
+                        <lightning-formatted-number
+                            value={averageAmount}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </span>
+                </div>
+            </section>
+
+            <div class="month-nav">
+                <lightning-button-icon
+                    icon-name="utility:chevronleft"
+                    alternative-text="Previous month"
+                    title="Previous month"
+                    onclick={handlePreviousMonth}
+                    disabled={isPreviousDisabled}
+                ></lightning-button-icon>
+                <div class="month-scroll" role="group" aria-label="Expense month">
+                    <template for:each={monthPills} for:item="month">
+                        <button
+                            key={month.value}
+                            type="button"
+                            class={month.chipClass}
+                            data-value={month.value}
+                            onclick={handleMonthSelect}
+                        >
+                            {month.label}
+                        </button>
+                    </template>
+                </div>
+                <lightning-button-icon
+                    icon-name="utility:chevronright"
+                    alternative-text="Next month"
+                    title="Next month"
+                    onclick={handleNextMonth}
+                    disabled={isNextDisabled}
+                ></lightning-button-icon>
+            </div>
+
+            <div class="filter-block">
+                <lightning-input
+                    type="search"
+                    label="Search"
+                    variant="label-hidden"
+                    placeholder="Search merchant or notes"
+                    value={searchTerm}
+                    onchange={handleSearchChange}
+                ></lightning-input>
+                <div class="pill-row" role="group" aria-label="Payment method">
+                    <template for:each={paymentPills} for:item="payment">
+                        <button
+                            key={payment.value}
+                            type="button"
+                            class={payment.chipClass}
+                            data-value={payment.value}
+                            onclick={handlePaymentSelect}
+                        >
+                            {payment.value}
+                        </button>
+                    </template>
+                </div>
+                <div class="sort-row">
+                    <lightning-combobox
+                        label="Sort"
+                        variant="label-hidden"
+                        value={sortBy}
+                        options={sortOptions}
+                        onchange={handleSortChange}
+                    ></lightning-combobox>
+                    <template lwc:if={hasActiveFilters}>
+                        <button type="button" class="clear-button" onclick={handleClearFilters}>
+                            Clear Filters
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading expenses" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={hasExpenses}>
+                <ul class="expense-list">
+                    <template for:each={expenseRows} for:item="expense">
+                        <li key={expense.id} class="expense-row">
+                            <div
+                                class="expense-main"
+                                data-id={expense.id}
+                                role="button"
+                                tabindex="0"
+                                onclick={handleOpenExpense}
+                            >
+                                <div class="expense-copy">
+                                    <p class="expense-title">{expense.title}</p>
+                                    <p class="expense-meta">
+                                        {expense.dateLabel}
+                                        <template lwc:if={expense.paymentMethod}>
+                                            · {expense.paymentMethod}
+                                        </template>
+                                    </p>
+                                    <template lwc:if={expense.hasNotes}>
+                                        <p class="expense-notes">{expense.notes}</p>
+                                    </template>
+                                </div>
+                                <span class="expense-amount">
+                                    <lightning-formatted-number
+                                        value={expense.amount}
+                                        format-style="currency"
+                                        currency-code={currencyCode}
+                                    ></lightning-formatted-number>
+                                </span>
+                            </div>
+                            <lightning-button-icon
+                                icon-name="utility:delete"
+                                variant="bare"
+                                alternative-text="Delete expense"
+                                title="Delete expense"
+                                data-id={expense.id}
+                                onclick={handleDeleteExpense}
+                            ></lightning-button-icon>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:else>
+                <p class="empty-text">{emptyMessage}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

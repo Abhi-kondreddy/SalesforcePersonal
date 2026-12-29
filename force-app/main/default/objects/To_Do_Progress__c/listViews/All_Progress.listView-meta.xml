@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_Progress</fullName>
+    <columns>NAME</columns>
+    <columns>To_Do__c</columns>
+    <columns>Progress_Date__c</columns>
+    <columns>Progress_Percent__c</columns>
+    <columns>Entry_Type__c</columns>
+    <columns>Time_Spent_Minutes__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All Progress</label>
+</ListView>

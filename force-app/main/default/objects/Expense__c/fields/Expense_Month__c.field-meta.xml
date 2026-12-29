@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Expense_Month__c</fullName>
+    <description>Year-month key derived from Expense Date for grouping monthly reports and trends.</description>
+    <externalId>false</externalId>
+    <formula>TEXT(YEAR(Expense_Date__c)) &amp; &quot;-&quot; &amp; LPAD(TEXT(MONTH(Expense_Date__c)), 2, &quot;0&quot;)</formula>
+    <inlineHelpText>Automatically formatted as YYYY-MM from Expense Date.</inlineHelpText>
+    <label>Expense Month</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

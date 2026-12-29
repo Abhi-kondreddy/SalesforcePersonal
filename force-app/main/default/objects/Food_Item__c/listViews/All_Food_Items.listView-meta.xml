@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_Food_Items</fullName>
+    <columns>NAME</columns>
+    <columns>Food_Category__c</columns>
+    <columns>Serving_Unit__c</columns>
+    <columns>Base_Quantity__c</columns>
+    <columns>Base_Unit__c</columns>
+    <columns>Serving_Size_Label__c</columns>
+    <columns>Calories_Per_Serving__c</columns>
+    <columns>Protein_Per_Serving_g__c</columns>
+    <columns>Carbs_Per_Serving_g__c</columns>
+    <columns>Fat_Per_Serving_g__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Active__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>All Active Food Items</label>
+</ListView>

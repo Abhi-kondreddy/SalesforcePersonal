@@ -1,0 +1,15 @@
+.shell { max-width: 720px; }
+.card {
+    border: 1px solid #e5e5e5;
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.65rem;
+    background: #fff;
+}
+.top { display: flex; justify-content: space-between; gap: 0.75rem; }
+.type { margin: 0; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: #0e6ba8; }
+h2 { margin: 0.1rem 0 0; font-size: 1.05rem; }
+.meta { margin: 0.2rem 0 0; color: #444; }
+.warn { margin: 0.45rem 0 0; color: #8c4b02; font-weight: 700; }
+.error { color: #ba0517; }
+.muted { color: #5c5c5c; }

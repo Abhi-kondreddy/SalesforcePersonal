@@ -1,0 +1,28 @@
+<template>
+    <section class="milestone-board">
+        <div class="board-header">
+            <p class="eyebrow">YOUR CHECKPOINTS</p>
+            <h2>{headline}</h2>
+            <div class="progress-track">
+                <div class="progress-fill" style={progressStyle}></div>
+            </div>
+        </div>
+        <template if:true={hasMilestones}>
+            <ol class="steps">
+                <template for:each={milestones} for:item="step">
+                    <li key={step.Id} class={step.stepClass}>
+                        <div class="step-index">{step.Sequence__c}</div>
+                        <div class="step-body">
+                            <div class="step-top">
+                                <strong>{step.Name}</strong>
+                                <span class={step.badgeClass}>{step.Status__c}</span>
+                            </div>
+                            <p class="step-meta">{step.Target_Weight__c} by {step.Target_Date__c}</p>
+                            <p class="step-message">{step.Message__c}</p>
+                        </div>
+                    </li>
+                </template>
+            </ol>
+        </template>
+    </section>
+</template>

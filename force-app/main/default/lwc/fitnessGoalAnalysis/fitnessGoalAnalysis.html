@@ -1,0 +1,136 @@
+<template>
+    <div class="analysis-shell">
+        <!-- Period Selector -->
+        <div class="toolbar">
+            <h2 class="page-title">Fitness &amp; Goal Analysis</h2>
+            <lightning-combobox
+                label="Period"
+                variant="label-hidden"
+                value={selectedPeriod}
+                options={periodOptions}
+                onchange={handlePeriodChange}
+            ></lightning-combobox>
+            <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+        </div>
+
+        <!-- Goal Progress Hero -->
+        <template if:true={hasGoal}>
+            <section class="hero-card">
+                <div class="hero-top">
+                    <div>
+                        <p class="eyebrow">GOAL PROGRESS</p>
+                        <h3 class="hero-title">{activeGoal.Name} ({activeGoal.Goal_Type__c})</h3>
+                    </div>
+                    <span class="status-badge">{activeGoal.Goal_Status__c}</span>
+                </div>
+                <div class="hero-metrics">
+                    <div>
+                        <span class="m-label">Start</span>
+                        <span class="m-value">{activeGoal.Start_Weight__c} {goalUnit}</span>
+                    </div>
+                    <div>
+                        <span class="m-label">Current</span>
+                        <span class="m-value">{currentWeightDisplay} {goalUnit}</span>
+                    </div>
+                    <div>
+                        <span class="m-label">Target</span>
+                        <span class="m-value">{activeGoal.Target_Weight__c} {goalUnit}</span>
+                    </div>
+                    <div>
+                        <span class="m-label">Remaining</span>
+                        <span class="m-value">{activeGoal.Weight_Remaining__c} {goalUnit}</span>
+                    </div>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style={goalProgressStyle}></div>
+                </div>
+                <p class="progress-caption">{goalProgressPercent}% of goal achieved</p>
+            </section>
+        </template>
+
+        <!-- Summary KPIs -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Avg Daily Calories In</span>
+                <span class="kpi-val">{avgDailyCaloriesIn} kcal</span>
+                <span class="kpi-sub">Total: {totalCaloriesIn} kcal</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Total Burned</span>
+                <span class="kpi-val">{totalCaloriesBurned} kcal</span>
+                <span class="kpi-sub">Avg Net: {avgDailyNetCalories} kcal/day</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Cardio Minutes</span>
+                <span class="kpi-val">{totalCardioMinutes} min</span>
+                <span class="kpi-sub">Distance: {totalCardioDistance} km</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Workout Sessions</span>
+                <span class="kpi-val">{totalExerciseSessions}</span>
+                <span class="kpi-sub">{totalExerciseMinutes} min total</span>
+            </div>
+        </div>
+
+        <!-- Body Composition Trend -->
+        <section class="panel">
+            <h3 class="panel-title">Weight &amp; Body Composition Trend</h3>
+            <template if:true={hasWeightLogs}>
+                <div class="table-wrap">
+                    <div class="trend-header">
+                        <span>Date</span>
+                        <span>Weight</span>
+                        <span>BMI</span>
+                        <span>Body Fat %</span>
+                        <span>Muscle %</span>
+                    </div>
+                    <template for:each={weightLogs} for:item="w">
+                        <div key={w.Id} class="trend-row">
+                            <span>{w.Log_Date__c}</span>
+                            <strong>{w.Weight__c} {goalUnit}</strong>
+                            <span>{w.BMI__c}</span>
+                            <span>{w.Body_Fat_Percent__c}%</span>
+                            <span>{w.Muscle_Rate_Percent__c}%</span>
+                        </div>
+                    </template>
+                </div>
+            </template>
+            <template if:false={hasWeightLogs}>
+                <p class="empty-msg">No daily check-ins logged in this period.</p>
+            </template>
+        </section>
+
+        <!-- Breakdown Grid -->
+        <div class="breakdown-grid">
+            <section class="panel">
+                <h3 class="panel-title">Nutrition by Meal</h3>
+                <template for:each={mealBreakdown} for:item="item">
+                    <div key={item.label} class="list-row">
+                        <span>{item.label} ({item.recordCount})</span>
+                        <strong>{item.primaryValue} kcal • P:{item.secondaryValue}g</strong>
+                    </div>
+                </template>
+            </section>
+
+            <section class="panel">
+                <h3 class="panel-title">Cardio by Activity</h3>
+                <template for:each={cardioBreakdown} for:item="item">
+                    <div key={item.label} class="list-row">
+                        <span>{item.label} ({item.recordCount})</span>
+                        <strong>{item.primaryValue} min • {item.secondaryValue} kcal</strong>
+                    </div>
+                </template>
+            </section>
+
+            <section class="panel">
+                <h3 class="panel-title">Sessions by Focus Group</h3>
+                <template for:each={focusGroupBreakdown} for:item="item">
+                    <div key={item.label} class="list-row">
+                        <span>{item.label} ({item.recordCount})</span>
+                        <strong>{item.primaryValue} min • {item.secondaryValue} kcal</strong>
+                    </div>
+                </template>
+            </section>
+        </div>
+    </div>
+</template>

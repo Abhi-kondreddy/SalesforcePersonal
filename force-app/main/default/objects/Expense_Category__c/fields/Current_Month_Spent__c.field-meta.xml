@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Current_Month_Spent__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>Total amount spent in this category during the current calendar month, automatically maintained by Expense automation.</description>
+    <inlineHelpText>Automatically updated whenever expenses for the current month are added, edited, or deleted.</inlineHelpText>
+    <label>Current Month Spent</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

@@ -1,0 +1,32 @@
+<template>
+    <lightning-card title="Trip to-dos" icon-name="utility:task">
+        <p slot="footer" class="slds-text-body_small">These are Travel to-dos, so they also show in the main To-Do list.</p>
+        <lightning-layout multiple-rows vertical-align="end" class="slds-p-horizontal_small">
+            <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+                <lightning-input label="To-do" value={toDoName} onchange={handleName}></lightning-input>
+            </lightning-layout-item>
+            <lightning-layout-item size="7" small-device-size="4" padding="horizontal-small">
+                <lightning-input type="date" label="Due date" value={dueDate} onchange={handleDate}></lightning-input>
+            </lightning-layout-item>
+            <lightning-layout-item size="5" small-device-size="2" padding="horizontal-small">
+                <lightning-button label="Add" icon-name="utility:add" onclick={addItem} disabled={saving}></lightning-button>
+            </lightning-layout-item>
+        </lightning-layout>
+        <template lwc:if={errorMessage}>
+            <p class="slds-p-horizontal_medium slds-text-color_error" role="alert">{errorMessage}</p>
+        </template>
+        <div class="slds-p-horizontal_medium slds-p-top_small">
+            <template lwc:if={hasItems}>
+                <template for:each={items} for:item="item">
+                    <div key={item.Id} class="slds-p-vertical_xx-small">
+                        <lightning-input type="checkbox" label={item.Name} checked={item.done} data-id={item.Id} onchange={toggle}></lightning-input>
+                        <template lwc:if={item.meta}>
+                            <p class="slds-text-body_small slds-text-color_weak slds-p-left_large">{item.meta}</p>
+                        </template>
+                    </div>
+                </template>
+            </template>
+            <p lwc:else class="slds-text-color_weak">No to-dos for this trip yet.</p>
+        </div>
+    </lightning-card>
+</template>

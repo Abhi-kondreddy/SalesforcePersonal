@@ -1,0 +1,371 @@
+<template>
+    <div class="tracker-shell">
+        <!-- Goal & Daily Pulse Banner -->
+        <section class="pulse-card">
+            <div class="pulse-header">
+                <div>
+                    <p class="eyebrow">FITNESS PULSE</p>
+                    <h2 class="pulse-title">
+                        <template if:true={hasGoal}>{currentWeightDisplay} {goalUnit} · {goalProgressPercent}%</template>
+                        <template if:false={hasGoal}>Today's fitness</template>
+                    </h2>
+                </div>
+                <div class="pulse-actions">
+                    <template if:true={hasTargetCards}>
+                        <button type="button" class="pace-toggle" onclick={handleTogglePace}>{paceToggleLabel}</button>
+                    </template>
+                    <lightning-button-icon
+                        icon-name="utility:refresh"
+                        alternative-text="Refresh"
+                        title="Refresh"
+                        variant="bare-inverse"
+                        onclick={handleRefresh}
+                    ></lightning-button-icon>
+                </div>
+            </div>
+
+            <template if:true={hasGoal}>
+                <div class="progress-track">
+                    <div class={progressFillClass} style={goalProgressStyle}></div>
+                </div>
+                <div class="goal-meta">
+                    <span>{activeGoal.Start_Weight__c} start</span>
+                    <span>{activeGoal.Target_Weight__c} target</span>
+                    <span>{activeGoal.Weight_Remaining__c} left</span>
+                    <template if:true={hasBmr}>
+                        <span>BMR {dailyBmr}</span>
+                    </template>
+                </div>
+            </template>
+
+            <div class="kpi-row">
+                <div class="kpi-pill">
+                    <span class="kpi-label">In</span>
+                    <span class="kpi-value">{todayCaloriesIn}</span>
+                </div>
+                <div class="kpi-pill">
+                    <span class="kpi-label">Burned</span>
+                    <span class="kpi-value">{todayCaloriesBurned}</span>
+                </div>
+                <div class="kpi-pill">
+                    <span class="kpi-label">Net</span>
+                    <span class="kpi-value">{todayNetCalories}</span>
+                </div>
+                <div class="kpi-pill">
+                    <span class="kpi-label">Protein</span>
+                    <span class="kpi-value">{todayProteinG}g</span>
+                </div>
+            </div>
+            <div class="slds-m-top_small">
+                <lightning-badge label={foodStreakLabel} icon-name="utility:food_and_drink" class="slds-m-right_x-small"></lightning-badge>
+                <lightning-badge label={workoutStreakLabel} icon-name="utility:activity"></lightning-badge>
+            </div>
+        </section>
+
+        <template if:true={showPaceDetails}>
+            <section class="scorecard-panel">
+                <h3 class="section-heading">Goal pace</h3>
+                <div class="scorecard-grid">
+                    <template for:each={goalCards} for:item="card">
+                        <div key={card.key} class={card.cardClass}>
+                            <div class="sc-top">
+                                <span class="sc-label">{card.label}</span>
+                                <span class={card.badgeClass}>{card.statusLabel}</span>
+                            </div>
+                            <div class="sc-value">{card.currentDisplay}</div>
+                            <div class="sc-target">Target: {card.targetDisplay}</div>
+                            <div class="mini-track">
+                                <div class={card.fillClass} style={card.progressStyle}></div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <h3 class="section-heading daily-heading">Today</h3>
+                <div class="scorecard-grid">
+                    <template for:each={dailyCards} for:item="card">
+                        <div key={card.key} class={card.cardClass}>
+                            <div class="sc-top">
+                                <span class="sc-label">{card.label}</span>
+                                <span class={card.badgeClass}>{card.statusLabel}</span>
+                            </div>
+                            <div class="sc-value">{card.currentDisplay}</div>
+                            <div class="sc-target">Target: {card.targetDisplay}</div>
+                            <div class="sc-delta">{card.deltaDisplay}</div>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </template>
+        <template if:false={hasTargetCards}>
+            <section class="scorecard-panel">
+                <p class="empty-scorecard">Create one active Fitness Goal to see your pace.</p>
+            </section>
+        </template>
+
+        <!-- Mode Switcher -->
+        <div class="mode-wrapper">
+            <p class="mode-prompt">What are you logging?</p>
+            <div class="mode-tabs" role="tablist">
+                <button type="button" class={foodTabClass} data-mode="food" onclick={handleModeChange}>Food</button>
+                <button type="button" class={cardioTabClass} data-mode="cardio" onclick={handleModeChange}>Cardio</button>
+                <button type="button" class={exerciseTabClass} data-mode="exercise" onclick={handleModeChange}>Exercise</button>
+                <button type="button" class={weightTabClass} data-mode="weight" onclick={handleModeChange}>Daily Check-In</button>
+            </div>
+        </div>
+
+        <!-- Entry Form Card -->
+        <section class="form-card">
+            <!-- FOOD MODE -->
+            <template if:true={isFoodMode}>
+                <div class="section-top">
+                    <h3 class="section-heading">Log Food</h3>
+                    <template if:true={isCatalogFoodMode}>
+                        <lightning-button
+                            label={toggleNewFoodLabel}
+                            variant="base"
+                            onclick={handleToggleNewFood}
+                        ></lightning-button>
+                    </template>
+                </div>
+
+                <div class="chip-row category-row">
+                    <button type="button" class={catalogChipClass} data-entry-mode="catalog" onclick={handleFoodEntryModeChange}>Catalog</button>
+                    <button type="button" class={adhocChipClass} data-entry-mode="adhoc" onclick={handleFoodEntryModeChange}>Adhoc</button>
+                    <template if:true={canCopyYesterday}>
+                        <lightning-button label={copyYesterdayLabel} icon-name="utility:copy" variant="neutral" onclick={handleCopyYesterday} disabled={isSaving}></lightning-button>
+                    </template>
+                </div>
+
+                <template if:true={isAdhocFoodMode}>
+                    <div class="grid-2">
+                        <lightning-input label="Food / Meal Name" placeholder="e.g. Restaurant Biryani" value={adhocFoodName} data-field="adhocFoodName" onchange={handleInputChange} required></lightning-input>
+                        <lightning-input type="number" min="0" step="0.1" label="Calories (kcal)" value={adhocCalories} data-field="adhocCalories" onchange={handleInputChange} required></lightning-input>
+                        <lightning-input type="number" min="0" step="0.1" label="Protein (g)" value={adhocProtein} data-field="adhocProtein" onchange={handleInputChange}></lightning-input>
+                        <lightning-input type="number" min="0" step="0.1" label="Carbs (g)" value={adhocCarbs} data-field="adhocCarbs" onchange={handleInputChange}></lightning-input>
+                        <lightning-input type="number" min="0" step="0.1" label="Fat (g)" value={adhocFat} data-field="adhocFat" onchange={handleInputChange}></lightning-input>
+                        <lightning-input type="number" min="0" step="0.25" label="Quantity" value={adhocQuantity} data-field="adhocQuantity" onchange={handleInputChange}></lightning-input>
+                        <lightning-input label="Unit" value={adhocServingUnit} data-field="adhocServingUnit" onchange={handleInputChange}></lightning-input>
+                        <lightning-combobox label="Meal Type" value={mealType} options={mealTypeOptions} data-field="mealType" onchange={handleInputChange}></lightning-combobox>
+                        <lightning-input type="date" label="Date" value={logDate} data-field="logDate" onchange={handleInputChange}></lightning-input>
+                    </div>
+                    <lightning-input label="Notes" value={notes} data-field="notes" onchange={handleInputChange}></lightning-input>
+                    <div class="form-actions">
+                        <lightning-button label="Log Adhoc Food" variant="brand" onclick={handleLogAdhocFood} disabled={isSaving} stretch></lightning-button>
+                    </div>
+                </template>
+
+                <template if:true={isCatalogFoodMode}>
+                    <template if:true={showNewFoodForm}>
+                    <div class="new-food-box">
+                        <p class="sub-heading">Add to Master Food Database</p>
+                        <div class="grid-2">
+                            <lightning-input label="Food Name" value={newFoodName} data-field="newFoodName" onchange={handleInputChange} required></lightning-input>
+                            <lightning-combobox label="Category" value={newFoodCategoryId} options={newFoodCategoryOptions} data-field="newFoodCategoryId" onchange={handleInputChange} placeholder="Choose a category"></lightning-combobox>
+                            <lightning-input label="Or new category" placeholder="e.g. Omelette, Juices" value={newCategoryName} data-field="newCategoryName" onchange={handleInputChange}></lightning-input>
+                            <lightning-combobox label="Serving Unit" value={newFoodUnit} options={servingUnitOptions} data-field="newFoodUnit" onchange={handleInputChange}></lightning-combobox>
+                            <lightning-input label="Serving Label" placeholder="e.g. 1 large egg" value={newFoodLabel} data-field="newFoodLabel" onchange={handleInputChange}></lightning-input>
+                            <lightning-input type="number" min="0" step="0.1" label="Calories / Serving" value={newFoodCalories} data-field="newFoodCalories" onchange={handleInputChange} required></lightning-input>
+                            <lightning-input type="number" min="0" step="0.1" label="Protein (g)" value={newFoodProtein} data-field="newFoodProtein" onchange={handleInputChange}></lightning-input>
+                            <lightning-input type="number" min="0" step="0.1" label="Carbs (g)" value={newFoodCarbs} data-field="newFoodCarbs" onchange={handleInputChange}></lightning-input>
+                            <lightning-input type="number" min="0" step="0.1" label="Fat (g)" value={newFoodFat} data-field="newFoodFat" onchange={handleInputChange}></lightning-input>
+                        </div>
+                        <div class="form-actions">
+                            <lightning-button label="Save to Master Database" variant="brand" onclick={handleCreateFoodItem} disabled={isSaving}></lightning-button>
+                        </div>
+                    </div>
+                </template>
+
+                <template if:true={hasFrequentFoods}>
+                    <p class="usual-heading slds-m-top_small">Your usual foods</p>
+                    <div class="usual-strip slds-m-vertical_x-small">
+                        <template for:each={frequentFoodChips} for:item="chip">
+                            <div key={chip.id} class={chip.tileClass}>
+                                <button
+                                    type="button"
+                                    class="usual-body"
+                                    data-id={chip.id}
+                                    data-qty={chip.qty}
+                                    onclick={handleFrequentFoodSelect}
+                                >
+                                    <span class="usual-name">{chip.name}</span>
+                                    <span class="usual-meta">{chip.metaLabel}</span>
+                                </button>
+                                <lightning-button-icon
+                                    icon-name="utility:add"
+                                    variant="brand"
+                                    size="x-small"
+                                    alternative-text={chip.quickLogLabel}
+                                    title={chip.quickLogLabel}
+                                    data-id={chip.id}
+                                    data-qty={chip.qty}
+                                    onclick={handleQuickLogUsual}
+                                    disabled={isSaving}
+                                ></lightning-button-icon>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <div class="chip-row category-row">
+                    <template for:each={foodCategoryChips} for:item="chip">
+                        <button key={chip.id} type="button" class={chip.className} data-id={chip.id} onclick={handleFoodCategorySelect}>{chip.label}</button>
+                    </template>
+                </div>
+                <p class="food-count">{filteredFoodCountLabel}</p>
+                <lightning-input type="search" label="Search foods" placeholder="Search in this category" value={foodSearch} data-field="foodSearch" onchange={handleInputChange}></lightning-input>
+
+                <lightning-combobox
+                    label="Select Food Item"
+                    placeholder={foodPickerPlaceholder}
+                    value={selectedFoodItemId}
+                    options={foodItemOptions}
+                    onchange={handleFoodItemSelect}
+                    required
+                ></lightning-combobox>
+
+                <div class="chip-row">
+                    <span class="chip-label">Quick Qty:</span>
+                    <template for:each={quantityChips} for:item="chip">
+                        <button key={chip} type="button" class="qty-chip" data-qty={chip} onclick={handleQuickQty}>{chip}</button>
+                    </template>
+                </div>
+
+                <div class="grid-2">
+                    <lightning-input type="number" min="0" step="0.25" label="Quantity" value={foodQuantity} data-field="foodQuantity" onchange={handleInputChange} required></lightning-input>
+                    <lightning-input label="Serving" value={foodServingUnit} read-only field-level-help="Quantity counts servings of this food. Change the serving on the food item."></lightning-input>
+                    <lightning-combobox label="Meal Type" value={mealType} options={mealTypeOptions} data-field="mealType" onchange={handleInputChange}></lightning-combobox>
+                    <lightning-input type="date" label="Date" value={logDate} data-field="logDate" onchange={handleInputChange}></lightning-input>
+                </div>
+
+                <template if:true={selectedFoodItem}>
+                    <div class="macro-preview">
+                        <template if:true={previewBaseTotal}>
+                            <span><strong>{previewBaseTotal}</strong></span>
+                        </template>
+                        <span><strong>{previewCalories}</strong> kcal</span>
+                        <span>P: <strong>{previewProtein}g</strong></span>
+                        <span>C: <strong>{previewCarbs}g</strong></span>
+                        <span>F: <strong>{previewFat}g</strong></span>
+                    </div>
+                </template>
+
+                <lightning-input label="Notes" value={notes} data-field="notes" onchange={handleInputChange}></lightning-input>
+                <div class="form-actions">
+                    <lightning-button label="Log Food" variant="brand" onclick={handleLogFood} disabled={isSaving} stretch></lightning-button>
+                </div>
+                </template>
+            </template>
+
+            <!-- CARDIO MODE -->
+            <template if:true={isCardioMode}>
+                <h3 class="section-heading">Log Cardio</h3>
+                <div class="grid-2">
+                    <lightning-combobox label="Activity" value={cardioActivity} options={cardioActivityOptions} data-field="cardioActivity" onchange={handleInputChange}></lightning-combobox>
+                    <lightning-input type="number" min="0" label="Duration (min)" value={cardioDuration} data-field="cardioDuration" onchange={handleInputChange} required></lightning-input>
+                    <lightning-input type="number" min="0" step="0.01" label="Distance" value={cardioDistance} data-field="cardioDistance" onchange={handleInputChange}></lightning-input>
+                    <lightning-combobox label="Unit" value={cardioDistanceUnit} options={distanceUnitOptions} data-field="cardioDistanceUnit" onchange={handleInputChange}></lightning-combobox>
+                    <lightning-input type="number" min="0" label="Calories Burned" value={cardioCalories} data-field="cardioCalories" onchange={handleInputChange}></lightning-input>
+                    <lightning-input type="date" label="Date" value={logDate} data-field="logDate" onchange={handleInputChange}></lightning-input>
+                </div>
+                <lightning-input label="Notes" value={notes} data-field="notes" onchange={handleInputChange}></lightning-input>
+                <div class="form-actions">
+                    <lightning-button label="Log Cardio" variant="brand" onclick={handleLogCardio} disabled={isSaving} stretch></lightning-button>
+                </div>
+            </template>
+
+            <!-- EXERCISE SESSION MODE -->
+            <template if:true={isExerciseMode}>
+                <h3 class="section-heading">Log Workout Session</h3>
+                <lightning-checkbox-group
+                    label="Focus Group(s)"
+                    options={focusGroupOptions}
+                    value={selectedFocusGroups}
+                    onchange={handleFocusGroupChange}
+                    required
+                ></lightning-checkbox-group>
+                <div class="grid-2">
+                    <lightning-input type="number" min="0" label="Duration (min)" value={exerciseDuration} data-field="exerciseDuration" onchange={handleInputChange} required></lightning-input>
+                    <lightning-input type="number" min="0" label="Calories Burned" value={exerciseCalories} data-field="exerciseCalories" onchange={handleInputChange}></lightning-input>
+                    <lightning-combobox label="Intensity" value={exerciseIntensity} options={intensityOptions} data-field="exerciseIntensity" onchange={handleInputChange}></lightning-combobox>
+                    <lightning-combobox label="Location" value={exerciseLocation} options={locationOptions} data-field="exerciseLocation" onchange={handleInputChange}></lightning-combobox>
+                    <lightning-input type="date" label="Date" value={logDate} data-field="logDate" onchange={handleInputChange}></lightning-input>
+                </div>
+                <lightning-input label="Notes" value={notes} data-field="notes" onchange={handleInputChange}></lightning-input>
+                <div class="form-actions">
+                    <lightning-button label="Log Exercise Session" variant="brand" onclick={handleLogExercise} disabled={isSaving} stretch></lightning-button>
+                </div>
+            </template>
+
+            <!-- DAILY WEIGH-IN MODE -->
+            <template if:true={isWeightMode}>
+                <h3 class="section-heading">Daily Body Check-In</h3>
+                <div class="grid-2">
+                    <lightning-input type="number" min="0" step="0.1" label={weightLabel} placeholder={lastWeightPlaceholder} value={weightValue} data-field="weightValue" onchange={handleInputChange} required></lightning-input>
+                    <lightning-input type="number" min="0" step="0.1" label="BMI" placeholder={lastBmiPlaceholder} value={bmiValue} data-field="bmiValue" onchange={handleInputChange}></lightning-input>
+                    <lightning-input type="number" min="0" step="0.1" max="100" label="Body Fat %" placeholder={lastBodyFatPlaceholder} value={bodyFatValue} data-field="bodyFatValue" onchange={handleInputChange}></lightning-input>
+                    <lightning-input type="number" min="0" step="0.1" max="100" label="Muscle Rate %" placeholder={lastMuscleRatePlaceholder} value={muscleRateValue} data-field="muscleRateValue" onchange={handleInputChange}></lightning-input>
+                    <lightning-input type="date" label="Date" value={logDate} data-field="logDate" onchange={handleInputChange}></lightning-input>
+                </div>
+                <lightning-input label="Notes" value={notes} data-field="notes" onchange={handleInputChange}></lightning-input>
+                <div class="form-actions">
+                    <lightning-button label="Save Daily Check-In" variant="brand" onclick={handleLogWeight} disabled={isSaving} stretch></lightning-button>
+                </div>
+            </template>
+        </section>
+
+        <!-- Recent Activity Feed -->
+        <section class="recent-card">
+            <h3 class="section-heading">{recentSectionTitle}</h3>
+            <template if:true={isFoodMode}>
+                <template for:each={recentFoodLogs} for:item="log">
+                    <div key={log.Id} class="recent-row">
+                        <div>
+                            <p class="row-title">{log.foodName} ({log.Quantity__c} {log.Serving_Unit__c})</p>
+                            <p class="row-sub">{log.Meal_Type__c} • {log.Log_Date__c}</p>
+                        </div>
+                        <div class="row-metric">
+                            <strong>{log.Calories__c} kcal</strong>
+                            <span>P:{log.Protein_g__c}g</span>
+                        </div>
+                    </div>
+                </template>
+            </template>
+            <template if:true={isCardioMode}>
+                <template for:each={recentCardioLogs} for:item="log">
+                    <div key={log.Id} class="recent-row">
+                        <div>
+                            <p class="row-title">{log.Activity_Type__c} • {log.Duration_Minutes__c} min</p>
+                            <p class="row-sub">{log.Log_Date__c}</p>
+                        </div>
+                        <div class="row-metric">
+                            <strong>{log.Calories_Burned__c} kcal</strong>
+                        </div>
+                    </div>
+                </template>
+            </template>
+            <template if:true={isExerciseMode}>
+                <template for:each={recentExerciseLogs} for:item="log">
+                    <div key={log.Id} class="recent-row">
+                        <div>
+                            <p class="row-title">{log.Focus_Group__c}</p>
+                            <p class="row-sub">{log.Duration_Minutes__c} min • {log.Intensity__c} • {log.Log_Date__c}</p>
+                        </div>
+                        <div class="row-metric">
+                            <strong>{log.Calories_Burned__c} kcal</strong>
+                        </div>
+                    </div>
+                </template>
+            </template>
+            <template if:true={isWeightMode}>
+                <template for:each={recentWeightLogs} for:item="log">
+                    <div key={log.Id} class="recent-row">
+                        <div>
+                            <p class="row-title">{log.Weight__c} {goalUnit} • BMI {log.BMI__c}</p>
+                            <p class="row-sub">Fat {log.Body_Fat_Percent__c}% • Muscle {log.Muscle_Rate_Percent__c}% • {log.Log_Date__c}</p>
+                        </div>
+                    </div>
+                </template>
+            </template>
+        </section>
+    </div>
+</template>

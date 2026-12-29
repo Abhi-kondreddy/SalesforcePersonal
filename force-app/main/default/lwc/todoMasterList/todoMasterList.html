@@ -1,0 +1,46 @@
+<template>
+    <section class="section">
+        <h2 class="heading">To-dos</h2>
+        <lightning-input type="search" label="Search" value={searchText} placeholder="Search title or subtype" onchange={handleSearch}></lightning-input>
+        <div class="chips" role="group" aria-label="Type">
+            <template for:each={typeFilters} for:item="filter">
+                <button key={filter.value} type="button" class={filter.className} data-value={filter.value} onclick={handleType}>{filter.value}</button>
+            </template>
+        </div>
+        <div class="chips" role="group" aria-label="Status">
+            <template for:each={statusFilters} for:item="filter">
+                <button key={filter.value} type="button" class={filter.className} data-value={filter.value} onclick={handleStatus}>{filter.value}</button>
+            </template>
+        </div>
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading to-dos" size="small"></lightning-spinner>
+        </template>
+        <template if:true={isEmpty}>
+            <p class="empty">No to-dos match. Add one from the shortcuts above.</p>
+        </template>
+        <template for:each={rows} for:item="item">
+            <article key={item.recordId} class="card">
+                <div class="title-row">
+                    <h3>{item.name}</h3>
+                    <span class="badge">{item.status}</span>
+                </div>
+                <p class="meta">{item.meta}</p>
+                <template if:true={item.description}>
+                    <p class="description">{item.description}</p>
+                </template>
+                <div class="actions">
+                    <button type="button" class="secondary" data-id={item.recordId} onclick={handleEdit}>Edit</button>
+                    <template if:true={item.canGraduate}>
+                        <button type="button" class="primary" data-id={item.recordId} onclick={handleGraduate}>To Priority</button>
+                    </template>
+                    <template if:true={item.canCancel}>
+                        <button type="button" class="quiet" data-id={item.recordId} onclick={handleCancel}>Cancel</button>
+                    </template>
+                </div>
+            </article>
+        </template>
+        <template if:true={errorMessage}>
+            <p class="error" role="alert">{errorMessage}</p>
+        </template>
+    </section>
+</template>

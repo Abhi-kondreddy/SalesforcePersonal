@@ -1,0 +1,78 @@
+<template>
+    <lightning-card title="This week so far" icon-name="utility:metrics">
+        <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+        <template lwc:if={view}>
+            <lightning-layout multiple-rows vertical-align="center" class="slds-p-horizontal_small">
+                <lightning-layout-item size="12" small-device-size="4" padding="around-small">
+                    <p class="slds-text-title">Overall</p>
+                    <p class="slds-text-heading_large">{overallLabel}</p>
+                    <p class="slds-text-body_small">{comparisonLabel}</p>
+                    <p class="slds-text-body_small">{daysLeftLabel}</p>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" small-device-size="8" padding="around-small">
+                    <template for:each={areas} for:item="area">
+                        <div key={area.key} class="slds-m-bottom_x-small">
+                            <lightning-layout vertical-align="center">
+                                <lightning-layout-item size="4">
+                                    <span class="slds-text-body_small">{area.label}</span>
+                                </lightning-layout-item>
+                                <lightning-layout-item size="6" padding="horizontal-small">
+                                    <lightning-progress-bar value={area.value} size="medium" variant="circular"></lightning-progress-bar>
+                                </lightning-layout-item>
+                                <lightning-layout-item size="2">
+                                    <span class="slds-text-body_small">{area.display}</span>
+                                </lightning-layout-item>
+                            </lightning-layout>
+                        </div>
+                    </template>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" padding="around-small">
+                    <lightning-layout multiple-rows class="slds-border_top slds-p-top_x-small">
+                        <lightning-layout-item size="6" small-device-size="3" padding="around-small">
+                            <p class="slds-text-title">Income</p>
+                            <p class="slds-text-heading_small">
+                                <lightning-formatted-number value={money.income} format-style="currency" currency-code={currencyCode} maximum-fraction-digits="0"></lightning-formatted-number>
+                            </p>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="6" small-device-size="3" padding="around-small">
+                            <p class="slds-text-title">Spent</p>
+                            <p class="slds-text-heading_small">
+                                <lightning-formatted-number value={money.spent} format-style="currency" currency-code={currencyCode} maximum-fraction-digits="0"></lightning-formatted-number>
+                            </p>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="6" small-device-size="3" padding="around-small">
+                            <p class="slds-text-title">Net saved</p>
+                            <p class="slds-text-heading_small">
+                                <lightning-formatted-number value={money.net} format-style="currency" currency-code={currencyCode} maximum-fraction-digits="0"></lightning-formatted-number>
+                            </p>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="6" small-device-size="3" padding="around-small">
+                            <p class="slds-text-title">Bills next week</p>
+                            <p class="slds-text-heading_small">
+                                <lightning-formatted-number value={money.dueNext} format-style="currency" currency-code={currencyCode} maximum-fraction-digits="0"></lightning-formatted-number>
+                            </p>
+                            <p class={money.overdueClass}>{money.overdueLabel}</p>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                </lightning-layout-item>
+                <template lwc:if={view.lastWeekFocus}>
+                    <lightning-layout-item size="12" padding="around-small">
+                        <p class="slds-text-title">Your focus this week</p>
+                        <lightning-formatted-text value={view.lastWeekFocus} linkify></lightning-formatted-text>
+                    </lightning-layout-item>
+                </template>
+                <template lwc:if={showReviewPrompt}>
+                    <lightning-layout-item size="12" padding="around-small">
+                        <lightning-button label="Reflect on last week" icon-name="utility:edit" variant="brand-outline" onclick={handleOpenLastWeek}></lightning-button>
+                    </lightning-layout-item>
+                </template>
+            </lightning-layout>
+        </template>
+        <template lwc:elseif={errorMessage}>
+            <p class="slds-p-horizontal_medium slds-text-color_error">{errorMessage}</p>
+        </template>
+        <template lwc:else>
+            <lightning-spinner alternative-text="Scoring the week" size="small"></lightning-spinner>
+        </template>
+    </lightning-card>
+</template>

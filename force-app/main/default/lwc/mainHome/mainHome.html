@@ -1,0 +1,64 @@
+<template>
+    <div class="home">
+        <header class="hero">
+            <p class="eyebrow">Shortcuts</p>
+            <h1>{greeting}</h1>
+            <p class="date">{todayLabel}</p>
+        </header>
+
+        <template if:true={errorMessage}>
+            <p class="error" role="alert">{errorMessage}</p>
+        </template>
+
+        <div class="summary">
+            <template for:each={summary} for:item="item">
+                <div key={item.key} class="summary-item">
+                    <span class="summary-value">{item.value}</span>
+                    <span class="summary-label">{item.label}</span>
+                </div>
+            </template>
+        </div>
+
+        <div class="tiles">
+            <template for:each={shortcuts} for:item="tile">
+                <button key={tile.key} type="button" class="tile" data-mode={tile.key} onclick={handleShortcut}>
+                    <lightning-icon icon-name={tile.icon} size="small" alternative-text={tile.label}></lightning-icon>
+                    <span>{tile.label}</span>
+                </button>
+            </template>
+        </div>
+
+        <div class="segments" role="tablist">
+            <template for:each={viewButtons} for:item="item">
+                <button key={item.key} type="button" role="tab" class={item.className} data-view={item.key} onclick={handleView}>{item.label}</button>
+            </template>
+        </div>
+
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+        </template>
+
+        <template if:true={isToday}>
+            <c-fitness-daily-todos items={fitnessItems}></c-fitness-daily-todos>
+            <template if:true={hasBills}>
+                <c-home-bill-todos items={billItems} today={clientDate} onchange={load}></c-home-bill-todos>
+            </template>
+            <h2 class="section-title">Needs an update</h2>
+            <c-priority-board items={needsUpdateItems} empty-label="Every priority item is logged for today." onlogprogress={handleLogProgress}></c-priority-board>
+        </template>
+        <template if:true={isPriority}>
+            <c-priority-board items={priorityItems} empty-label="Graduate a to-do when it needs daily attention." onlogprogress={handleLogProgress}></c-priority-board>
+        </template>
+        <template if:true={isTodo}>
+            <c-todo-master-list onedit={handleEdit} onchange={load}></c-todo-master-list>
+        </template>
+        <template if:true={isFitness}>
+            <template if:false={isToday}>
+                <c-fitness-daily-todos items={fitnessItems}></c-fitness-daily-todos>
+            </template>
+        </template>
+        <template if:true={isTravel}>
+            <c-travel-todo-list items={travelItems}></c-travel-todo-list>
+        </template>
+    </div>
+</template>

@@ -1,0 +1,83 @@
+<template>
+    <lightning-card title="Performance" icon-name="standard:metrics">
+        <div class="slds-p-horizontal_small">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={view}>
+                <template lwc:if={isAbsent}>
+                    <div class="slds-m-bottom_small absent-notice">
+                        <lightning-icon icon-name="utility:warning" size="x-small" variant="warning" alternative-text="Absent" class="slds-m-right_x-small"></lightning-icon>
+                        <span class="slds-text-body_small">This video was not found on the last scan. It may be deleted or private, so its stats stopped updating.</span>
+                    </div>
+                </template>
+
+                <div class="slds-m-bottom_small">
+                    <template for:each={badges} for:item="badge">
+                        <lightning-badge key={badge} label={badge} class="slds-m-right_xx-small"></lightning-badge>
+                    </template>
+                </div>
+
+                <lightning-layout multiple-rows>
+                    <template for:each={tiles} for:item="tile">
+                        <lightning-layout-item key={tile.key} size="6" medium-device-size="3" padding="around-small">
+                            <p class="slds-text-heading_medium">
+                                <lightning-formatted-number value={tile.value} format-style={tile.formatStyle} maximum-fraction-digits="1"></lightning-formatted-number>
+                            </p>
+                            <p class="slds-text-body_small slds-text-color_weak">{tile.label}</p>
+                        </lightning-layout-item>
+                    </template>
+                </lightning-layout>
+
+                <h3 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_x-small">Growth</h3>
+                <lightning-radio-group name="metric" label="Metric" variant="label-hidden" type="button" options={metricOptions} value={metric} onchange={handleMetric}></lightning-radio-group>
+                <template lwc:if={hasChart}>
+                    <template for:each={chartRows} for:item="row">
+                        <lightning-layout key={row.snapshotDate} vertical-align="center" class="slds-m-top_xx-small chart-row">
+                            <lightning-layout-item size="3">
+                                <lightning-formatted-date-time value={row.snapshotDate} month="short" day="numeric" time-zone="UTC" class="slds-text-body_small"></lightning-formatted-date-time>
+                            </lightning-layout-item>
+                            <lightning-layout-item size="6" padding="horizontal-small">
+                                <lightning-progress-bar value={row.percent} size="large"></lightning-progress-bar>
+                            </lightning-layout-item>
+                            <lightning-layout-item size="3" class="slds-text-align_right">
+                                <lightning-formatted-number value={row.value} class="slds-text-body_small"></lightning-formatted-number>
+                            </lightning-layout-item>
+                        </lightning-layout>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak slds-text-body_small slds-m-top_x-small">The growth bars appear after two daily snapshots.</p>
+                </template>
+
+                <h3 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_x-small">Against your channel</h3>
+                <lightning-datatable key-field="label" data={checkpoints} columns={checkpointColumns} hide-checkbox-column></lightning-datatable>
+
+                <h3 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_x-small">Idea</h3>
+                <template lwc:if={hasIdea}>
+                    <lightning-formatted-url value={ideaUrl} label={view.ideaName} target="_self"></lightning-formatted-url>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak slds-text-body_small">Not linked to an idea.</p>
+                </template>
+                <div class="slds-m-top_x-small">
+                    <lightning-button label="Link to an idea" icon-name="utility:link" onclick={toggleLink}></lightning-button>
+                </div>
+                <template lwc:if={showLink}>
+                    <lightning-layout vertical-align="end" class="slds-m-top_x-small">
+                        <lightning-layout-item flexibility="grow">
+                            <lightning-combobox label="Idea" options={ideaOptions} value={selectedIdeaId} onchange={handleIdea}></lightning-combobox>
+                        </lightning-layout-item>
+                        <lightning-layout-item padding="horizontal-small">
+                            <lightning-button variant="brand" label="Link" onclick={handleLink}></lightning-button>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

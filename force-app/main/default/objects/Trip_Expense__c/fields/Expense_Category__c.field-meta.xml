@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Expense_Category__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Monthly expense category this spend should count toward.</description>
+    <inlineHelpText>Leave blank to use the Travel category.</inlineHelpText>
+    <label>Expense Category</label>
+    <referenceTo>Expense_Category__c</referenceTo>
+    <relationshipLabel>Trip Expenses</relationshipLabel>
+    <relationshipName>Trip_Expenses</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

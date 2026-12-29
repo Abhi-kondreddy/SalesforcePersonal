@@ -1,0 +1,163 @@
+.ledger-body {
+    position: relative;
+    padding: 0 1rem 1rem;
+}
+
+.summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.summary-stat {
+    background: #eef6f0;
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.4rem;
+    text-align: center;
+}
+
+.summary-label {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #3e3e3c;
+}
+
+.summary-value {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #1b5e38;
+}
+
+.month-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.month-scroll {
+    display: flex;
+    gap: 0.4rem;
+    overflow-x: auto;
+    flex: 1;
+    padding-bottom: 0.15rem;
+}
+
+.month-chip,
+.pill-chip {
+    border: 1px solid #c9c9c9;
+    background: #ffffff;
+    color: #181818;
+    border-radius: 999px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    cursor: pointer;
+    min-height: 2rem;
+}
+
+.month-chip_selected,
+.pill-chip_selected {
+    background: #2e844a;
+    border-color: #2e844a;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.filter-block {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+}
+
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.sort-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.sort-row lightning-combobox {
+    flex: 1;
+}
+
+.clear-button {
+    border: none;
+    background: none;
+    color: #2e844a;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.expense-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.expense-row {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-bottom: 1px solid #e5e5e5;
+    padding: 0.65rem 0;
+}
+
+.expense-row:last-child {
+    border-bottom: none;
+}
+
+.expense-main {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.expense-copy {
+    min-width: 0;
+}
+
+.expense-title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.expense-meta,
+.expense-notes {
+    margin: 0.15rem 0 0;
+    color: #5c5c5c;
+    font-size: 0.75rem;
+}
+
+.expense-notes {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 16rem;
+}
+
+.expense-amount {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.empty-text {
+    text-align: center;
+    color: #5c5c5c;
+    padding: 1rem 0 0.25rem;
+}

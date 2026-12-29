@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Day_Key__c</fullName>
+    <caseSensitive>false</caseSensitive>
+    <description>Unique key of trip Id and date used to keep generated days idempotent.</description>
+    <externalId>true</externalId>
+    <inlineHelpText>Maintained by trip day generation. Do not edit.</inlineHelpText>
+    <label>Day Key</label>
+    <length>80</length>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>true</unique>
+</CustomField>

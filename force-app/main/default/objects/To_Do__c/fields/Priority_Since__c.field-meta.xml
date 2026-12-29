@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Priority_Since__c</fullName>
+    <description>Date this to-do moved onto the priority list.</description>
+    <inlineHelpText>Daily progress is expected from this date through completion.</inlineHelpText>
+    <label>Priority Since</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

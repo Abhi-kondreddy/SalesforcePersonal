@@ -1,0 +1,102 @@
+.milestone-board {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.eyebrow {
+    margin: 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: #0b5cab;
+    font-weight: 700;
+}
+
+.board-header h2 {
+    margin: 0.25rem 0 0.7rem;
+    font-size: 1.05rem;
+    line-height: 1.35;
+}
+
+.progress-track {
+    height: 8px;
+    background: #ecebea;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 0.9rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #2e844a;
+    border-radius: 999px;
+}
+
+.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.step {
+    display: flex;
+    gap: 0.7rem;
+    border: 1px solid #e5e5e5;
+    border-left-width: 4px;
+    border-radius: 0.6rem;
+    padding: 0.7rem;
+}
+
+.step-achieved { border-left-color: #2e844a; background: #f3faf4; }
+.step-current { border-left-color: #0b5cab; background: #f4f8ff; }
+.step-upcoming { border-left-color: #c9c7c5; }
+.step-behind { border-left-color: #ba0517; background: #fff5f5; }
+
+.step-index {
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: #0b5cab;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex: 0 0 auto;
+}
+
+.step-achieved .step-index { background: #2e844a; }
+.step-behind .step-index { background: #ba0517; }
+.step-upcoming .step-index { background: #706e6b; }
+
+.step-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.step-meta,
+.step-message {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    color: #444;
+}
+
+.badge {
+    border-radius: 999px;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.badge-achieved { background: #2e844a; }
+.badge-current { background: #0b5cab; }
+.badge-upcoming { background: #706e6b; }
+.badge-behind { background: #ba0517; }

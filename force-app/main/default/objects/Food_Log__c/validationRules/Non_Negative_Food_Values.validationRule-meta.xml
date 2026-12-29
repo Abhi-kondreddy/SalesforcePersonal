@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Non_Negative_Food_Values</fullName>
+    <active>true</active>
+    <description>Logged nutrition cannot be negative and quantity must be positive.</description>
+    <errorConditionFormula>OR(AND(NOT(ISBLANK(Quantity__c)), Quantity__c &lt;= 0), Calories__c &lt; 0, Protein_g__c &lt; 0, Carbs_g__c &lt; 0, Fat_g__c &lt; 0)</errorConditionFormula>
+    <errorMessage>Quantity must be greater than zero, and calories, protein, carbs, and fat cannot be negative.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Unread_Comments__c</fullName>
+    <label>Unread Comments</label>
+    <summaryFilterItems>
+        <field>Content_Comment__c.Status__c</field>
+        <operation>equals</operation>
+        <value>New</value>
+    </summaryFilterItems>
+    <summaryFilterItems>
+        <field>Content_Comment__c.Is_Owner_Reply__c</field>
+        <operation>equals</operation>
+        <value>False</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Content_Comment__c.Posted_Content__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

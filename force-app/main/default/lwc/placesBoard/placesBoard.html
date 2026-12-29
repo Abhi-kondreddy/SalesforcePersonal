@@ -1,0 +1,40 @@
+<template>
+    <div class="shell">
+        <c-trip-quick-create record-id={recordId} mode="place" oncreated={refresh}></c-trip-quick-create>
+        <lightning-combobox
+            label="Priority"
+            value={priority}
+            options={priorityOptions}
+            onchange={handlePriority}
+        ></lightning-combobox>
+        <template lwc:if={errorMessage}><p class="error" role="alert">{errorMessage}</p></template>
+        <template lwc:elseif={hasGroups}>
+            <template for:each={groups} for:item="group">
+                <section key={group.status}>
+                    <h2>{group.status}</h2>
+                    <template for:each={group.places} for:item="place">
+                        <article key={place.Id} class="card">
+                            <p class="priority">{place.Priority__c} · {place.Category__c}</p>
+                            <h3>{place.Name}</h3>
+                            <p class="meta" lwc:if={place.Opening_Hours__c}>{place.Opening_Hours__c}</p>
+                            <p class="meta" lwc:if={place.ratingLabel}>Rated {place.ratingLabel}</p>
+                            <a lwc:if={place.hasMap} href={place.Map_Link__c} target="_blank" rel="noopener">Map</a>
+                            <template lwc:if={place.showVisited}>
+                                <lightning-input
+                                    type="number"
+                                    label="Rating"
+                                    min="1"
+                                    max="5"
+                                    step="0.5"
+                                    placeholder="1 to 5"
+                                ></lightning-input>
+                                <lightning-button label="Mark visited" data-id={place.Id} onclick={markVisited}></lightning-button>
+                            </template>
+                        </article>
+                    </template>
+                </section>
+            </template>
+        </template>
+        <p lwc:else class="muted">No places for this filter.</p>
+    </div>
+</template>

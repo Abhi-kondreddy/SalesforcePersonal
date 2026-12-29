@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Budget_Status__c</fullName>
+    <description>Human-readable budget health status based on current month spending against Monthly Budget.</description>
+    <externalId>false</externalId>
+    <formula>IF(ISBLANK(Monthly_Budget__c) || Monthly_Budget__c &lt;= 0, &quot;No Budget&quot;, IF(Current_Month_Spent__c &gt; Monthly_Budget__c, &quot;Over Budget&quot;, IF(Current_Month_Spent__c &gt;= Monthly_Budget__c * 0.8, &quot;Near Limit&quot;, &quot;On Track&quot;)))</formula>
+    <inlineHelpText>Shows On Track, Near Limit (80%+), Over Budget, or No Budget.</inlineHelpText>
+    <label>Budget Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mark_Previous_Missed__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When true, an unfinished earlier occurrence is marked Missed as soon as the next one is created.</description>
+    <inlineHelpText>Keeps your list clean for habits where an old occurrence no longer matters, like a daily check-in.</inlineHelpText>
+    <label>Mark Previous Missed</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

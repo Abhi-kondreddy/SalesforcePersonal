@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Engagement_Rate__c</fullName>
+    <formula>IF(BLANKVALUE(Views__c, 0) = 0, 0, (BLANKVALUE(Likes__c, 0) + BLANKVALUE(Comments__c, 0) + BLANKVALUE(Shares__c, 0) + BLANKVALUE(Saves__c, 0)) / Views__c)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Engagement Rate</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

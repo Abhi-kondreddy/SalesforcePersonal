@@ -1,0 +1,365 @@
+<template>
+    <div class="analyze-shell">
+        <!-- Header & Month Controls -->
+        <section class="hero-bar slds-m-bottom_medium" aria-label="Analytics month selector">
+            <div class="hero-top">
+                <div>
+                    <p class="hero-eyebrow">Expense Analytics</p>
+                    <h1 class="hero-title">{selectedMonthLabel}</h1>
+                </div>
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    alternative-text="Refresh analytics"
+                    title="Refresh analytics"
+                    variant="border-filled"
+                    onclick={handleRefresh}
+                    disabled={isLoading}
+                ></lightning-button-icon>
+            </div>
+
+            <div class="month-controls">
+                <lightning-button-icon
+                    icon-name="utility:chevronleft"
+                    alternative-text="Previous month"
+                    title="Previous month"
+                    variant="border-filled"
+                    onclick={handlePrevMonth}
+                ></lightning-button-icon>
+
+                <div class="month-select-wrap">
+                    <lightning-combobox
+                        label="Month"
+                        variant="label-hidden"
+                        value={selectedMonth}
+                        options={monthOptions}
+                        onchange={handleMonthChange}
+                    ></lightning-combobox>
+                </div>
+
+                <lightning-button-icon
+                    icon-name="utility:chevronright"
+                    alternative-text="Next month"
+                    title="Next month"
+                    variant="border-filled"
+                    onclick={handleNextMonth}
+                ></lightning-button-icon>
+            </div>
+        </section>
+
+        <template lwc:if={isLoading}>
+            <div class="loading-box">
+                <lightning-spinner alternative-text="Loading analytics" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:if={errorMessage}>
+            <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                <span>{errorMessage}</span>
+            </div>
+        </template>
+
+        <template lwc:if={hasAnalysis}>
+            <!-- KPI Summary Grid -->
+            <section class="kpi-grid slds-m-bottom_medium" aria-label="Monthly summary metrics">
+                <article class="kpi-card kpi-card_primary">
+                    <p class="kpi-label">Total Spent</p>
+                    <p class="kpi-value">
+                        <lightning-formatted-number
+                            value={totalSpent}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </p>
+                    <p class={momBadgeClass}>{momSummaryLabel}</p>
+                </article>
+
+                <article class="kpi-card">
+                    <p class="kpi-label">Expenses &amp; Average</p>
+                    <p class="kpi-value">{expenseCount}</p>
+                    <p class="kpi-sub">
+                        Avg
+                        <lightning-formatted-number
+                            value={averageExpense}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </p>
+                </article>
+
+                <article class="kpi-card">
+                    <p class="kpi-label">Budget Used</p>
+                    <template lwc:if={hasBudget}>
+                        <p class="kpi-value">{budgetUsedLabel}</p>
+                        <div class="mini-track">
+                            <div class={budgetBarClass} style={budgetBarStyle}></div>
+                        </div>
+                        <p class="kpi-sub">
+                            Remaining
+                            <lightning-formatted-number
+                                value={budgetRemaining}
+                                format-style="currency"
+                                currency-code={currencyCode}
+                            ></lightning-formatted-number>
+                        </p>
+                    </template>
+                    <template lwc:else>
+                        <p class="kpi-value">--</p>
+                        <p class="kpi-sub">No active budgets set</p>
+                    </template>
+                </article>
+
+                <article class="kpi-card">
+                    <p class="kpi-label">Largest Expense</p>
+                    <p class="kpi-value">
+                        <lightning-formatted-number
+                            value={largestExpenseAmount}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </p>
+                    <p class="kpi-sub">Single highest item</p>
+                </article>
+            </section>
+
+            <lightning-card title="Income and savings" icon-name="utility:moneybag" class="slds-m-bottom_medium">
+                <template lwc:if={hasIncome}>
+                    <lightning-layout multiple-rows class="slds-p-horizontal_medium">
+                        <lightning-layout-item size="12" small-device-size="4" padding="around-small">
+                            <p class="slds-text-title">Income</p>
+                            <p class="slds-text-heading_medium">
+                                <lightning-formatted-number value={analysis.totalIncome} format-style="currency" currency-code={currencyCode}></lightning-formatted-number>
+                            </p>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="12" small-device-size="4" padding="around-small">
+                            <p class="slds-text-title">Saved</p>
+                            <p class="slds-text-heading_medium">
+                                <lightning-formatted-number value={analysis.savedAmount} format-style="currency" currency-code={currencyCode}></lightning-formatted-number>
+                            </p>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="12" small-device-size="4" padding="around-small">
+                            <p class="slds-text-title">Savings rate</p>
+                            <p class="slds-text-heading_medium">
+                                <lightning-formatted-number value={savingsRateFraction} format-style="percent" maximum-fraction-digits="1"></lightning-formatted-number>
+                            </p>
+                            <p class="slds-text-body_small">{savingsRateChangeLabel}</p>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="12" padding="horizontal-small">
+                            <lightning-progress-bar value={savingsRateBarValue} size="large" variant="circular"></lightning-progress-bar>
+                            <p class="slds-text-body_small slds-m-top_x-small">Money moved to Savings-type categories counts as saved, not spent.</p>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                </template>
+                <template lwc:else>
+                    <p class="slds-p-horizontal_medium slds-text-body_regular">No income logged for this month. Add income from the Money home page to see your savings rate.</p>
+                </template>
+            </lightning-card>
+
+            <!-- Empty State for Selected Month -->
+            <template lwc:if={isEmptyMonth}>
+                <div class="empty-card slds-m-bottom_medium">
+                    <p class="empty-title">No expenses recorded in {selectedMonthLabel}</p>
+                    <p class="empty-sub">Pick another month above or log an expense from Quick Log.</p>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <!-- Category Breakdown + Budget Marker -->
+                <div class="chart-grid slds-m-bottom_medium">
+                    <section class="panel-card panel-card_wide" aria-label="Spending by category">
+                        <div class="panel-header">
+                            <h2 class="panel-title">By Category</h2>
+                            <span class="panel-meta">Spend, share &amp; budget</span>
+                        </div>
+                        <div class="bar-list">
+                            <template for:each={categoryRows} for:item="row">
+                                <div key={row.key} class="bar-row">
+                                    <div class="bar-row-top">
+                                        <span class="bar-label">
+                                            <span class="color-dot" style={row.dotStyle}></span>
+                                            {row.label}
+                                        </span>
+                                        <span class="bar-numbers">
+                                            <lightning-formatted-number
+                                                value={row.totalAmount}
+                                                format-style="currency"
+                                                currency-code={currencyCode}
+                                            ></lightning-formatted-number>
+                                            <span class="share-pill">{row.shareLabel}</span>
+                                        </span>
+                                    </div>
+                                    <div class="bar-track">
+                                        <div class="bar-fill" style={row.barStyle}></div>
+                                        <template lwc:if={row.hasBudgetMarker}>
+                                            <span
+                                                class="budget-marker"
+                                                style={row.budgetMarkerStyle}
+                                                title={row.budgetTooltip}
+                                            ></span>
+                                        </template>
+                                    </div>
+                                    <template lwc:if={row.hasBudget}>
+                                        <p class="bar-footnote">{row.budgetCaption}</p>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- Daily Spend Bars -->
+                    <section class="panel-card" aria-label="Spending by day">
+                        <div class="panel-header">
+                            <h2 class="panel-title">By Day</h2>
+                            <span class="panel-meta">{dailyBars.length} active days</span>
+                        </div>
+                        <div class="column-chart">
+                            <template for:each={dailyBars} for:item="day">
+                                <div key={day.key} class="col-item" title={day.tooltip}>
+                                    <div class="col-bar-wrap">
+                                        <div class="col-bar" style={day.barStyle}></div>
+                                    </div>
+                                    <span class="col-label">{day.dayOfMonth}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- Payment Method Breakdown -->
+                    <section class="panel-card" aria-label="Spending by payment method">
+                        <div class="panel-header">
+                            <h2 class="panel-title">By Payment Method</h2>
+                            <span class="panel-meta">Share of month</span>
+                        </div>
+                        <div class="bar-list">
+                            <template for:each={paymentMethodRows} for:item="row">
+                                <div key={row.key} class="bar-row">
+                                    <div class="bar-row-top">
+                                        <span class="bar-label">{row.label}</span>
+                                        <span class="bar-numbers">
+                                            <lightning-formatted-number
+                                                value={row.totalAmount}
+                                                format-style="currency"
+                                                currency-code={currencyCode}
+                                            ></lightning-formatted-number>
+                                            <span class="share-pill">{row.shareLabel}</span>
+                                        </span>
+                                    </div>
+                                    <div class="bar-track">
+                                        <div class="bar-fill bar-fill_teal" style={row.barStyle}></div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- Category Type Breakdown -->
+                    <section class="panel-card" aria-label="Spending by category type">
+                        <div class="panel-header">
+                            <h2 class="panel-title">By Category Type</h2>
+                            <span class="panel-meta">Need, Want, Fixed Bill, Savings</span>
+                        </div>
+                        <div class="bar-list">
+                            <template for:each={categoryTypeRows} for:item="row">
+                                <div key={row.key} class="bar-row">
+                                    <div class="bar-row-top">
+                                        <span class="bar-label">{row.label}</span>
+                                        <span class="bar-numbers">
+                                            <lightning-formatted-number
+                                                value={row.totalAmount}
+                                                format-style="currency"
+                                                currency-code={currencyCode}
+                                            ></lightning-formatted-number>
+                                            <span class="share-pill">{row.shareLabel}</span>
+                                        </span>
+                                    </div>
+                                    <div class="bar-track">
+                                        <div class="bar-fill bar-fill_indigo" style={row.barStyle}></div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+
+                    <!-- Top Merchants -->
+                    <section class="panel-card" aria-label="Top merchants">
+                        <div class="panel-header">
+                            <h2 class="panel-title">Top Merchants</h2>
+                            <span class="panel-meta">Ranked by spend</span>
+                        </div>
+                        <template lwc:if={hasMerchants}>
+                            <div class="rank-list">
+                                <template for:each={merchantRows} for:item="row">
+                                    <div key={row.key} class="rank-row">
+                                        <span class="rank-badge">{row.rank}</span>
+                                        <div class="rank-main">
+                                            <p class="rank-name">{row.label}</p>
+                                            <p class="rank-sub">{row.countLabel}</p>
+                                        </div>
+                                        <span class="rank-amount">
+                                            <lightning-formatted-number
+                                                value={row.totalAmount}
+                                                format-style="currency"
+                                                currency-code={currencyCode}
+                                            ></lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="muted-note">No merchant names recorded for this month.</p>
+                        </template>
+                    </section>
+
+                    <!-- Largest Expenses -->
+                    <section class="panel-card" aria-label="Largest expenses">
+                        <div class="panel-header">
+                            <h2 class="panel-title">Largest Expenses</h2>
+                            <span class="panel-meta">Tap to open record</span>
+                        </div>
+                        <div class="expense-list">
+                            <template for:each={largestExpenseRows} for:item="exp">
+                                <button
+                                    key={exp.Id}
+                                    type="button"
+                                    class="expense-row"
+                                    data-id={exp.Id}
+                                    onclick={handleOpenExpense}
+                                >
+                                    <div class="expense-left">
+                                        <p class="expense-title">{exp.displayTitle}</p>
+                                        <p class="expense-meta">{exp.categoryName} &bull; {exp.Expense_Date__c}</p>
+                                    </div>
+                                    <span class="expense-amount">
+                                        <lightning-formatted-number
+                                            value={exp.Amount__c}
+                                            format-style="currency"
+                                            currency-code={currencyCode}
+                                        ></lightning-formatted-number>
+                                    </span>
+                                </button>
+                            </template>
+                        </div>
+                    </section>
+                </div>
+            </template>
+
+            <!-- 12-Month Trend (always visible) -->
+            <section class="panel-card" aria-label="Last 12 months spending trend">
+                <div class="panel-header">
+                    <h2 class="panel-title">Last 12 Months</h2>
+                    <span class="panel-meta">Monthly spending trend</span>
+                </div>
+                <div class="trend-chart">
+                    <template for:each={trendBars} for:item="m">
+                        <div key={m.monthKey} class="trend-col" title={m.tooltip}>
+                            <div class="trend-bar-wrap">
+                                <div class={m.barClass} style={m.barStyle}></div>
+                            </div>
+                            <span class="trend-label">{m.shortLabel}</span>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>

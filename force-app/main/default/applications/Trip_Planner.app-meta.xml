@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Trip record page on desktop.</comment>
+        <content>Trip_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Trip__c</pageOrSobjectType>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <comment>Trip record page on mobile.</comment>
+        <content>Trip_Record_Page</content>
+        <formFactor>Small</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Trip__c</pageOrSobjectType>
+    </actionOverrides>
+    <brand>
+        <headerColor>#0E6BA8</headerColor>
+        <shouldOverrideOrgTheme>true</shouldOverrideOrgTheme>
+    </brand>
+    <description>Plan trips, bookings, places, and video shots, and log trip spending into Money.</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>Trip Planner</label>
+    <navType>Standard</navType>
+    <tabs>Trip_Planner_Home</tabs>
+    <tabs>Trip__c</tabs>
+    <tabs>Quick_Trip_Expense</tabs>
+    <tabs>Shot_List</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

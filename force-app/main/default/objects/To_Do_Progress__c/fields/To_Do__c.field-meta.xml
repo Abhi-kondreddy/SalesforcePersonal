@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>To_Do__c</fullName>
+    <description>To-do this progress entry belongs to.</description>
+    <label>To-Do</label>
+    <referenceTo>To_Do__c</referenceTo>
+    <relationshipLabel>Progress Entries</relationshipLabel>
+    <relationshipName>Progress_Entries</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

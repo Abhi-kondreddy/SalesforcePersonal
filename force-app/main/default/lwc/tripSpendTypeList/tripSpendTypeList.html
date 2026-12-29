@@ -1,0 +1,22 @@
+<template>
+    <div class="shell">
+        <div class="actions">
+            <button type="button" class="add" onclick={toggle}>Add spend type</button>
+        </div>
+        <template lwc:if={open}>
+            <div class="form">
+                <lightning-input label="Spend type name" value={typeName} onchange={handleName}></lightning-input>
+                <button type="button" class="add" onclick={save} disabled={saving}>Save</button>
+            </div>
+        </template>
+        <template lwc:if={errorMessage}><p class="error" role="alert">{errorMessage}</p></template>
+        <template lwc:if={hasTypes}>
+            <ul class="types">
+                <template for:each={types} for:item="type">
+                    <li key={type.Id}>{type.Name}</li>
+                </template>
+            </ul>
+        </template>
+        <p lwc:elseif={recordId} class="muted">No spend types for this trip yet.</p>
+    </div>
+</template>

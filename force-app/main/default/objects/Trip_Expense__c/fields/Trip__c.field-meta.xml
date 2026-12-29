@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Trip__c</fullName>
+    <description>Trip this expense belongs to.</description>
+    <inlineHelpText>Every trip expense rolls up to one trip and is copied into monthly expenses.</inlineHelpText>
+    <label>Trip</label>
+    <referenceTo>Trip__c</referenceTo>
+    <relationshipLabel>Trip Expenses</relationshipLabel>
+    <relationshipName>Trip_Expenses</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

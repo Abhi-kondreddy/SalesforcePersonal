@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Goal progress, weight/body composition trends, nutrition, cardio, and workout session analytics.</description>
+    <flexiPage>Fitness_Analysis</flexiPage>
+    <label>Fitness Analysis</label>
+    <motif>Custom102: TV Widescreen</motif>
+</CustomTab>

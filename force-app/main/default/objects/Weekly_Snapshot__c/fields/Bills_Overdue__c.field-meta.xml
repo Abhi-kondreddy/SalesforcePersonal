@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bills_Overdue__c</fullName>
+    <description>Active bills still unpaid past their due date at the end of the week (or today, for the current week).</description>
+    <externalId>false</externalId>
+    <label>Bills Overdue</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

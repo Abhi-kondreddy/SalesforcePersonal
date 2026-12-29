@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Trip__c</fullName>
+    <description>Trip this spend type belongs to.</description>
+    <inlineHelpText>Spend types are private to one trip.</inlineHelpText>
+    <label>Trip</label>
+    <referenceTo>Trip__c</referenceTo>
+    <relationshipLabel>Spend Types</relationshipLabel>
+    <relationshipName>Trip_Spend_Types</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

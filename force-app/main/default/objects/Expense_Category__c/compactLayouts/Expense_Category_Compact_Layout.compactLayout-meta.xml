@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Expense_Category_Compact_Layout</fullName>
+    <fields>Name</fields>
+    <fields>Current_Month_Spent__c</fields>
+    <fields>Monthly_Budget__c</fields>
+    <fields>Budget_Status__c</fields>
+    <fields>Category_Type__c</fields>
+    <label>Expense Category Compact Layout</label>
+</CompactLayout>

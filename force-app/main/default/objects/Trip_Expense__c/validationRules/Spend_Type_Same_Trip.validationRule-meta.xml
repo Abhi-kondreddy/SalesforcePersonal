@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Spend_Type_Same_Trip</fullName>
+    <active>true</active>
+    <description>A trip expense can only use a spend type from the same trip.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Trip_Spend_Type__c)), Trip_Spend_Type__r.Trip__c &lt;&gt; Trip__c)</errorConditionFormula>
+    <errorDisplayField>Trip_Spend_Type__c</errorDisplayField>
+    <errorMessage>Choose a spend type from this trip.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_Weight_Logs</fullName>
+    <columns>NAME</columns>
+    <columns>Log_Date__c</columns>
+    <columns>Weight__c</columns>
+    <columns>BMI__c</columns>
+    <columns>Body_Fat_Percent__c</columns>
+    <columns>Muscle_Rate_Percent__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All Weight Logs</label>
+</ListView>

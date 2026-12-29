@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Mark_Complete__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When true, this progress entry completes the parent to-do.</description>
+    <inlineHelpText>Use this to finish a priority item even if the percent is below 100.</inlineHelpText>
+    <label>Mark Complete</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Place_To_Visit__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Place where this shot happens.</description>
+    <inlineHelpText>Optional link to a place on the same trip.</inlineHelpText>
+    <label>Place to Visit</label>
+    <referenceTo>Place_To_Visit__c</referenceTo>
+    <relationshipLabel>Content Shots</relationshipLabel>
+    <relationshipName>Content_Shots</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

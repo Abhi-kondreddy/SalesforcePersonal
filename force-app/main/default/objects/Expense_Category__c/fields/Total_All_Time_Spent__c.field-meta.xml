@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_All_Time_Spent__c</fullName>
+    <description>Cumulative sum of all expense amounts logged under this category across all time.</description>
+    <inlineHelpText>Automatically summed from all child Expense records in this category.</inlineHelpText>
+    <label>Total All Time Spent</label>
+    <summarizedField>Expense__c.Amount__c</summarizedField>
+    <summaryForeignKey>Expense__c.Expense_Category__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

@@ -1,0 +1,133 @@
+<template>
+    <div class="progress-shell">
+        <template if:true={progress}>
+            <section class={heroClass}>
+                <div class="hero-top">
+                    <div>
+                        <p class="eyebrow">GOAL PROGRESS</p>
+                        <h2>{progress.goal.Name}</h2>
+                    </div>
+                    <span class="status-pill">{progress.paceLabel}</span>
+                </div>
+                <div class="hero-metrics">
+                    <div>
+                        <span class="m-label">Current</span>
+                        <strong>{progress.currentWeight} {progress.weightUnit}</strong>
+                    </div>
+                    <div>
+                        <span class="m-label">Expected today</span>
+                        <strong>{progress.expectedWeightToday} {progress.weightUnit}</strong>
+                    </div>
+                    <div>
+                        <span class="m-label">Versus expected</span>
+                        <strong>{weightDeltaLabel}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <lightning-card title="Trend" icon-name="utility:trending">
+                <lightning-layout multiple-rows class="slds-p-horizontal_medium">
+                    <lightning-layout-item size="6" padding="around-small">
+                        <p class="slds-text-title">7-day average</p>
+                        <p class="slds-text-heading_small">{weightAverageLabel}</p>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="6" padding="around-small">
+                        <p class="slds-text-title">Weekly change</p>
+                        <p class="slds-text-heading_small">{weeklyRateLabel}</p>
+                    </lightning-layout-item>
+                    <template if:true={progress.projectionLabel}>
+                        <lightning-layout-item size="12" padding="around-small">
+                            <lightning-formatted-text value={progress.projectionLabel}></lightning-formatted-text>
+                        </lightning-layout-item>
+                    </template>
+                </lightning-layout>
+            </lightning-card>
+
+            <lightning-card title="Suggested daily targets" icon-name="utility:target">
+                <template if:true={canApplySuggestion}>
+                    <lightning-button slot="actions" label="Use suggested targets" variant="brand" onclick={handleApplySuggestion} disabled={isApplying}></lightning-button>
+                </template>
+                <lightning-layout multiple-rows class="slds-p-horizontal_medium">
+                    <template if:true={hasSuggestion}>
+                        <lightning-layout-item size="6" padding="around-small">
+                            <p class="slds-text-title">Calories</p>
+                            <p class="slds-text-heading_small">
+                                <lightning-formatted-number value={progress.suggestedCalories} maximum-fraction-digits="0"></lightning-formatted-number> kcal
+                            </p>
+                            <p class="slds-text-body_small">Current target: {currentCalorieTarget}</p>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="6" padding="around-small">
+                            <p class="slds-text-title">Protein</p>
+                            <p class="slds-text-heading_small">
+                                <lightning-formatted-number value={progress.suggestedProtein} maximum-fraction-digits="0"></lightning-formatted-number> g
+                            </p>
+                            <p class="slds-text-body_small">Current target: {currentProteinTarget}</p>
+                        </lightning-layout-item>
+                    </template>
+                    <lightning-layout-item size="12" padding="around-small">
+                        <lightning-formatted-text value={progress.suggestionNote} class="slds-text-body_small"></lightning-formatted-text>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </lightning-card>
+
+            <section class="chart-card">
+                <h3>Weight versus expected pace</h3>
+                <template if:true={hasWeightChart}>
+                    <svg class="chart" viewBox="0 0 640 220" role="img" aria-label="Weight progress chart">
+                        <polyline class="expected-line" points={weightExpectedPoints}></polyline>
+                        <polyline class="actual-line" points={weightActualPoints}></polyline>
+                        <template for:each={weightDots} for:item="dot">
+                            <circle key={dot.key} cx={dot.x} cy={dot.y} r="2.5" class={dot.dotClass}></circle>
+                        </template>
+                    </svg>
+                    <div class="legend">
+                        <span><i class="swatch expected"></i>Expected pace</span>
+                        <span><i class="swatch actual"></i>Check-ins</span>
+                    </div>
+                </template>
+                <template if:false={hasWeightChart}>
+                    <p class="empty">No weigh-ins on this goal yet.</p>
+                </template>
+            </section>
+
+            <div class="chart-grid">
+                <template for:each={compositionCharts} for:item="chart">
+                    <section key={chart.key} class="chart-card">
+                        <h3>{chart.title}</h3>
+                        <template if:true={chart.hasPoints}>
+                            <svg class="chart small" viewBox="0 0 320 140" role="img">
+                                <line class="target-line" x1="16" x2="304" y1={chart.targetY} y2={chart.targetY}></line>
+                                <polyline class="actual-line" points={chart.actualPoints}></polyline>
+                                <template for:each={chart.dots} for:item="dot">
+                                    <circle key={dot.key} cx={dot.x} cy={dot.y} r="2.5" class={dot.dotClass}></circle>
+                                </template>
+                            </svg>
+                        </template>
+                        <template if:false={chart.hasPoints}>
+                            <p class="empty">No readings yet.</p>
+                        </template>
+                    </section>
+                </template>
+            </div>
+
+            <section class="chart-card">
+                <h3>Last 14 days against daily targets</h3>
+                <div class="bar-groups">
+                    <template for:each={barGroups} for:item="group">
+                        <div key={group.key} class="bar-group">
+                            <p class="bar-title">{group.title}</p>
+                            <div class="bars">
+                                <template for:each={group.bars} for:item="bar">
+                                    <div key={bar.key} class="bar-col" title={bar.title}>
+                                        <div class={bar.barClass} style={bar.barStyle}></div>
+                                        <span>{bar.dayLabel}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>

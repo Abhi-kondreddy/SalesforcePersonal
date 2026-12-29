@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Height_ft__c</fullName>
+    <description>Height in feet used to calculate daily Basal Metabolic Rate (Mifflin-St Jeor).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Enter your height in feet (for example, 5.75 for 5 ft 9 in, or 6.0 for 6 ft).</inlineHelpText>
+    <label>Height (ft)</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

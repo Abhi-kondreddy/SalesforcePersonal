@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Place_To_Visit__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Place To Visit</label>
+    <referenceTo>Place_To_Visit__c</referenceTo>
+    <relationshipLabel>Content Ideas</relationshipLabel>
+    <relationshipName>Content_Ideas</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

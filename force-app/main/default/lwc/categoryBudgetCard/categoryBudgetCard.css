@@ -1,0 +1,129 @@
+.card-body {
+    position: relative;
+}
+
+.headline-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.eyebrow {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--lwc-colorTextWeak, #5c5c5c);
+    margin: 0;
+}
+
+.headline-amount {
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin: 0.1rem 0 0;
+}
+
+.status-badge {
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.status-ok {
+    background: #e6f4ea;
+    color: #1b5e38;
+}
+
+.status-warning {
+    background: #fff4e5;
+    color: #a85600;
+}
+
+.status-danger {
+    background: #fde8e8;
+    color: #b42318;
+}
+
+.status-neutral {
+    background: #f3f3f3;
+    color: #444444;
+}
+
+.budget-section {
+    margin-top: 0.75rem;
+}
+
+.budget-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--lwc-colorTextWeak, #5c5c5c);
+    margin-bottom: 0.35rem;
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+    background: #ecebea;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.fill-ok {
+    background: #2e844a;
+}
+
+.fill-warning {
+    background: #dd7a01;
+}
+
+.fill-danger {
+    background: #ba0517;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+}
+
+.stat-box {
+    background: var(--lwc-colorBackground, #f7f9fb);
+    border-radius: 0.5rem;
+    padding: 0.6rem;
+    text-align: center;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--lwc-colorTextWeak, #5c5c5c);
+}
+
+.stat-value {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    margin-top: 0.15rem;
+}
+
+.quick-add-box {
+    border: 1px solid var(--lwc-colorBorder, #d8dde6);
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    background: var(--lwc-colorBackground, #fafaf9);
+}
+
+.quick-add-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+}

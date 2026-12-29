@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Interactive monthly spending analytics with category, daily, payment method, category type, merchant, and 12-month trend charts.</description>
+    <flexiPage>Expense_Analyze</flexiPage>
+    <label>Analyze</label>
+    <motif>Custom102: TV Widescreen</motif>
+</CustomTab>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Total_Posts__c</fullName>
+    <description>Posts still live on the platform. Deleted or private posts are left out.</description>
+    <label>Total Posts</label>
+    <summaryFilterItems>
+        <field>Posted_Content__c.Availability__c</field>
+        <operation>equals</operation>
+        <value>Live</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Posted_Content__c.Social_Account__c</summaryForeignKey>
+    <summaryOperation>count</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

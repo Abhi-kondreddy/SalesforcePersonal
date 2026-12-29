@@ -1,0 +1,69 @@
+<template>
+    <lightning-card title="Sync" icon-name="standard:data_streams">
+        <lightning-button variant="brand" label={syncLabel} icon-name="utility:sync" slot="actions" onclick={handleSync} disabled={syncDisabled} class="sync-button"></lightning-button>
+        <div class="slds-p-horizontal_small">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+
+            <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+                <template lwc:if={status.lastSynced}>
+                    Last sync <lightning-formatted-date-time value={status.lastSynced} month="short" day="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
+                    <template lwc:if={status.lastSyncStatus}>
+                        <lightning-badge label={status.lastSyncStatus} class="slds-m-left_x-small"></lightning-badge>
+                    </template>
+                </template>
+                <template lwc:else>Never synced</template>
+            </p>
+            <template lwc:if={status.lastFullScan}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+                    Full channel scan <lightning-formatted-date-time value={status.lastFullScan} month="short" day="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
+                </p>
+            </template>
+            <template lwc:if={showLastError}>
+                <p class="slds-text-body_small slds-text-color_error slds-m-bottom_small">{status.lastSyncError}</p>
+            </template>
+
+            <template lwc:if={blockedReason}>
+                <div class="slds-m-bottom_small">
+                    <lightning-icon icon-name="utility:warning" size="x-small" variant="warning" alternative-text="Warning" class="slds-m-right_x-small"></lightning-icon>
+                    <span class="slds-text-body_small">{blockedReason}</span>
+                </div>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={run}>
+                <lightning-progress-indicator current-step={currentStep} type="base" has-error={run.isFailed} variant="base">
+                    <template for:each={steps} for:item="step">
+                        <lightning-progress-step key={step.value} label={step.label} value={step.value}></lightning-progress-step>
+                    </template>
+                </lightning-progress-indicator>
+                <template lwc:if={isRunning}>
+                    <lightning-progress-bar value={run.percent} size="large" class="slds-m-top_small"></lightning-progress-bar>
+                </template>
+                <p class="slds-text-body_small slds-m-top_x-small current-step">{run.currentStep}</p>
+
+                <lightning-layout multiple-rows class="slds-m-top_small">
+                    <template for:each={counters} for:item="counter">
+                        <lightning-layout-item key={counter.key} size="6" medium-device-size="3" padding="around-small">
+                            <p class="slds-text-heading_medium">
+                                <lightning-formatted-number value={counter.value}></lightning-formatted-number>
+                            </p>
+                            <p class="slds-text-body_small slds-text-color_weak">{counter.label}</p>
+                        </lightning-layout-item>
+                    </template>
+                </lightning-layout>
+                <template lwc:if={run.errorMessage}>
+                    <lightning-formatted-text value={run.errorMessage} class="slds-text-color_error slds-text-body_small run-error"></lightning-formatted-text>
+                </template>
+            </template>
+
+            <template lwc:if={hasHistory}>
+                <h3 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_x-small">History</h3>
+                <lightning-datatable key-field="recordId" data={history} columns={historyColumns} hide-checkbox-column></lightning-datatable>
+            </template>
+        </div>
+    </lightning-card>
+</template>

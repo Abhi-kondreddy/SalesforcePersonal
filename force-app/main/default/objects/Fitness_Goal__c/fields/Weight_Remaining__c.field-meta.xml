@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Weight_Remaining__c</fullName>
+    <description>Weight still to lose or gain. Shows 0 once you pass the target. Maintenance goals show the distance from the target.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    OR(ISPICKVAL(Goal_Type__c, &quot;Maintenance&quot;), ISBLANK(Start_Weight__c), Start_Weight__c = Target_Weight__c),
+    ABS(BLANKVALUE(Current_Weight__c, Start_Weight__c) - Target_Weight__c),
+    MAX(0, (BLANKVALUE(Current_Weight__c, Start_Weight__c) - Target_Weight__c) * IF(Start_Weight__c &gt; Target_Weight__c, 1, -1))
+)</formula>
+    <label>Weight Remaining</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>1</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

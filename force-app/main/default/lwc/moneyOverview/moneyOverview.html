@@ -1,0 +1,115 @@
+<template>
+    <lightning-card title="Income and bills" icon-name="utility:moneybag">
+        <lightning-button-icon slot="actions" icon-name="utility:refresh" alternative-text="Refresh" title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+
+        <template lwc:if={overview}>
+            <lightning-layout multiple-rows class="slds-p-horizontal_small">
+                <lightning-layout-item size="6" small-device-size="3" padding="around-small">
+                    <p class="slds-text-title">Income this month</p>
+                    <p class="slds-text-heading_small">
+                        <lightning-formatted-number value={overview.incomeThisMonth} format-style="currency" currency-code={currencyCode}></lightning-formatted-number>
+                    </p>
+                </lightning-layout-item>
+                <lightning-layout-item size="6" small-device-size="3" padding="around-small">
+                    <p class="slds-text-title">Spent</p>
+                    <p class="slds-text-heading_small">
+                        <lightning-formatted-number value={overview.spentThisMonth} format-style="currency" currency-code={currencyCode}></lightning-formatted-number>
+                    </p>
+                </lightning-layout-item>
+                <lightning-layout-item size="6" small-device-size="3" padding="around-small">
+                    <p class="slds-text-title">Savings rate</p>
+                    <p class="slds-text-heading_small">
+                        <template lwc:if={hasSavingsRate}>
+                            <lightning-formatted-number value={savingsRateFraction} format-style="percent" maximum-fraction-digits="1"></lightning-formatted-number>
+                        </template>
+                        <template lwc:else>Add income</template>
+                    </p>
+                </lightning-layout-item>
+                <lightning-layout-item size="6" small-device-size="3" padding="around-small">
+                    <p class="slds-text-title">Bills next 30 days</p>
+                    <p class="slds-text-heading_small">
+                        <lightning-formatted-number value={overview.billsDueNext30} format-style="currency" currency-code={currencyCode}></lightning-formatted-number>
+                    </p>
+                </lightning-layout-item>
+            </lightning-layout>
+
+            <div class="slds-p-horizontal_medium slds-m-top_small">
+                <lightning-tabset variant="scoped">
+                    <lightning-tab label="Bills">
+                        <template lwc:if={hasBills}>
+                            <lightning-datatable
+                                key-field="id"
+                                data={overview.bills}
+                                columns={billColumns}
+                                hide-checkbox-column
+                                onrowaction={handleBillAction}
+                            ></lightning-datatable>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_regular slds-p-vertical_small">No recurring bills yet. Add rent, subscriptions, and insurance so they are reminded and logged for you.</p>
+                        </template>
+                        <div class="slds-m-top_small">
+                            <lightning-button label="New bill" icon-name="utility:add" onclick={handleNewBill}></lightning-button>
+                        </div>
+                    </lightning-tab>
+                    <lightning-tab label="Add income">
+                        <lightning-record-edit-form object-api-name="Income__c" onsuccess={handleIncomeSaved} onerror={handleIncomeError}>
+                            <lightning-messages></lightning-messages>
+                            <lightning-layout multiple-rows>
+                                <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+                                    <lightning-input-field field-name="Name" required></lightning-input-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+                                    <lightning-input-field field-name="Amount__c"></lightning-input-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+                                    <lightning-input-field field-name="Income_Date__c" value={todayIso}></lightning-input-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+                                    <lightning-input-field field-name="Income_Type__c"></lightning-input-field>
+                                </lightning-layout-item>
+                                <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+                                    <lightning-input-field field-name="Deposited_Account__c"></lightning-input-field>
+                                </lightning-layout-item>
+                            </lightning-layout>
+                            <lightning-button type="submit" variant="brand" label="Save income" class="slds-m-top_small"></lightning-button>
+                        </lightning-record-edit-form>
+                    </lightning-tab>
+                    <lightning-tab label="Recent income">
+                        <template lwc:if={hasIncome}>
+                            <lightning-datatable
+                                key-field="Id"
+                                data={incomeRows}
+                                columns={incomeColumns}
+                                hide-checkbox-column
+                            ></lightning-datatable>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_regular slds-p-vertical_small">No income logged yet.</p>
+                        </template>
+                    </lightning-tab>
+                    <lightning-tab label="By account">
+                        <template lwc:if={hasAccountTotals}>
+                            <p class="slds-text-title slds-p-vertical_x-small">Income received this month, by account</p>
+                            <lightning-datatable
+                                key-field="account"
+                                data={overview.incomeByAccount}
+                                columns={accountColumns}
+                                hide-checkbox-column
+                            ></lightning-datatable>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-body_regular slds-p-vertical_small">No income this month yet.</p>
+                        </template>
+                    </lightning-tab>
+                </lightning-tabset>
+            </div>
+        </template>
+        <template lwc:elseif={errorMessage}>
+            <p class="slds-p-horizontal_medium slds-text-color_error">{errorMessage}</p>
+        </template>
+        <template lwc:else>
+            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+        </template>
+    </lightning-card>
+</template>

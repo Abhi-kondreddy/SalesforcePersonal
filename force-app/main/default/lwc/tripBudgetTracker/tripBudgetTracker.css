@@ -1,0 +1,21 @@
+.shell { max-width: 40rem; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 0.75rem; }
+.form { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem; }
+.totals { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+.label { margin: 0; font-size: 0.75rem; text-transform: uppercase; color: #5c5c5c; }
+.used, .muted { color: #444; }
+.section-title { margin: 1rem 0 0.5rem; font-size: 1rem; }
+.card {
+    margin-top: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.5rem;
+    background: #fff;
+}
+.card h2 { margin: 0 0 0.35rem; font-size: 1rem; }
+.card p { margin: 0.2rem 0; }
+.error { color: #ba0517; }
+
+@media (min-width: 48rem) {
+    .totals { grid-template-columns: repeat(3, 1fr); }
+}

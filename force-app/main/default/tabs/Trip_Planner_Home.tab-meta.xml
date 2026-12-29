@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Trip planner home with upcoming trips, budget health, and today&apos;s plan.</description>
+    <flexiPage>Trip_Planner_Home</flexiPage>
+    <label>Trip Planner</label>
+    <motif>Custom68: Globe</motif>
+</CustomTab>

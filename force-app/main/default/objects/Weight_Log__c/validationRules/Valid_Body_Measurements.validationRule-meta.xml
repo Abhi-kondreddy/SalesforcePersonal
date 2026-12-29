@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Valid_Body_Measurements</fullName>
+    <active>true</active>
+    <description>Weight and BMI must be positive; body fat and muscle rate must be between 0 and 100 percent.</description>
+    <errorConditionFormula>OR(AND(NOT(ISBLANK(Weight__c)), Weight__c &lt;= 0), AND(NOT(ISBLANK(BMI__c)), BMI__c &lt;= 0), Body_Fat_Percent__c &lt; 0, Body_Fat_Percent__c &gt; 1, Muscle_Rate_Percent__c &lt; 0, Muscle_Rate_Percent__c &gt; 1)</errorConditionFormula>
+    <errorMessage>Weight and BMI must be greater than zero, and body fat and muscle rate must be between 0% and 100%.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,17 @@
+.picker {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.hint {
+    margin: 0.35rem 0 0;
+    color: #5c5c5c;
+    font-size: 0.8rem;
+}
+
+.error {
+    color: #ba0517;
+}

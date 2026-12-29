@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Fitness_Target__mdt-Fitness Target Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>Fitness_Target.Default_Fitness_Target</members>
+        <name>CustomMetadata</name>
+    </types>
+    <types>
+        <members>Weight_Log__c.Recent_Weight_Logs</members>
+        <name>ListView</name>
+    </types>
+    <types>
+        <members>Fitness_Target__mdt</members>
+        <name>CustomObject</name>
+    </types>
+    <version>67.0</version>
+</Package>

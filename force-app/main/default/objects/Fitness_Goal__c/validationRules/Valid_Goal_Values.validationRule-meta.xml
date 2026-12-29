@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Valid_Goal_Values</fullName>
+    <active>true</active>
+    <description>Weights must be positive and daily targets and body metrics cannot be negative.</description>
+    <errorConditionFormula>OR(AND(NOT(ISBLANK(Start_Weight__c)), Start_Weight__c &lt;= 0), AND(NOT(ISBLANK(Target_Weight__c)), Target_Weight__c &lt;= 0), AND(NOT(ISBLANK(Height_ft__c)), Height_ft__c &lt;= 0), Daily_Calorie_Target__c &lt; 0, Daily_Protein_Target_g__c &lt; 0, Daily_Cardio_Minutes_Target__c &lt; 0, Daily_Exercise_Minutes_Target__c &lt; 0, Start_BMI__c &lt; 0, Target_BMI__c &lt; 0, Start_Body_Fat_Percent__c &lt; 0, Start_Body_Fat_Percent__c &gt; 100, Target_Body_Fat_Percent__c &lt; 0, Target_Body_Fat_Percent__c &gt; 100, Start_Muscle_Rate_Percent__c &lt; 0, Start_Muscle_Rate_Percent__c &gt; 100, Target_Muscle_Rate_Percent__c &lt; 0, Target_Muscle_Rate_Percent__c &gt; 100)</errorConditionFormula>
+    <errorMessage>Weights and height must be greater than zero, daily targets cannot be negative, and body fat and muscle rate must be between 0 and 100.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Custom_Food_Name__c</fullName>
+    <description>Name of a one-off or adhoc meal logged without adding it to the master Food Item catalog.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Used for adhoc meals that are not stored in the master Food Item database.</inlineHelpText>
+    <label>Adhoc Food Name</label>
+    <length>120</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

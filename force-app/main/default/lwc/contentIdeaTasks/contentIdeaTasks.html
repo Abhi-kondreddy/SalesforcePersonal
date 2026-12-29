@@ -1,0 +1,67 @@
+<template>
+    <lightning-card title="Work" icon-name="standard:task">
+        <lightning-button variant="brand" label="Create Task" icon-name="utility:add" slot="actions" onclick={toggleForm} class="create-task"></lightning-button>
+        <div class="slds-p-horizontal_small">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={idea}>
+                <lightning-progress-indicator type="path" current-step={idea.stage} variant="base">
+                    <template for:each={stageOptions} for:item="step">
+                        <lightning-progress-step key={step.value} label={step.label} value={step.value}></lightning-progress-step>
+                    </template>
+                </lightning-progress-indicator>
+
+                <lightning-layout multiple-rows vertical-align="end" class="slds-m-top_small">
+                    <lightning-layout-item size="12" medium-device-size="5" padding="around-small">
+                        <lightning-combobox label="Stage" options={stageOptions} value={idea.stage} onchange={handleStage}></lightning-combobox>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="12" medium-device-size="3" padding="around-small">
+                        <lightning-input type="toggle" label="Priority" checked={isPriority} message-toggle-active="On" message-toggle-inactive="Off" onchange={handlePriority}></lightning-input>
+                    </lightning-layout-item>
+                    <lightning-layout-item size="12" medium-device-size="4" padding="around-small">
+                        <p class="slds-text-body_small slds-text-color_weak">{progressLabel}</p>
+                        <lightning-progress-bar value={progressPercent} variant="circular"></lightning-progress-bar>
+                        <template lwc:if={timeLabel}>
+                            <p class="slds-text-body_small slds-text-color_weak">{timeLabel}</p>
+                        </template>
+                    </lightning-layout-item>
+                </lightning-layout>
+
+                <template lwc:if={showForm}>
+                    <div class="slds-box slds-theme_shade slds-m-vertical_small">
+                        <lightning-input label="Task title" value={taskName} required onchange={handleTaskName} class="slds-m-bottom_x-small"></lightning-input>
+                        <lightning-textarea label="Description" value={taskDescription} onchange={handleTaskDescription} class="slds-m-bottom_x-small"></lightning-textarea>
+                        <lightning-radio-group name="subType" label="Kind of work" type="button" options={subTypeOptions} value={subType} onchange={handleSubType} class="slds-m-bottom_x-small"></lightning-radio-group>
+                        <lightning-radio-group name="level" label="Priority level" type="button" options={levelOptions} value={priorityLevel} onchange={handleLevel} class="slds-m-bottom_x-small"></lightning-radio-group>
+                        <lightning-input type="date" label="Due date" value={dueDate} onchange={handleDueDate} class="slds-m-bottom_x-small"></lightning-input>
+                        <template lwc:if={isPriority}>
+                            <p class="slds-text-body_small slds-m-bottom_x-small">This idea is a priority, so the task goes straight onto your priority list.</p>
+                        </template>
+                        <template lwc:else>
+                            <lightning-input type="checkbox" label="Make this idea a priority now" checked={moveToPriority} onchange={handleMoveToPriority} class="slds-m-bottom_x-small"></lightning-input>
+                        </template>
+                        <lightning-button variant="brand" label="Add task" onclick={handleCreateTask} disabled={isSaving} class="save-task"></lightning-button>
+                    </div>
+                </template>
+
+                <h3 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_x-small">Tasks</h3>
+                <template lwc:if={hasTasks}>
+                    <lightning-datatable key-field="recordId" data={tasks} columns={taskColumns} hide-checkbox-column></lightning-datatable>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak">No tasks yet. Tasks are created automatically when the idea reaches a working stage, or add one with Create Task.</p>
+                </template>
+
+                <template lwc:if={hasPosts}>
+                    <h3 class="slds-text-heading_small slds-m-top_medium slds-m-bottom_x-small">Posted</h3>
+                    <lightning-datatable key-field="recordId" data={posts} columns={postColumns} hide-checkbox-column></lightning-datatable>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

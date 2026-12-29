@@ -1,0 +1,66 @@
+<template>
+    <lightning-card title="Quick social log" icon-name="standard:social">
+        <div class="slds-p-horizontal_small">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={hasAccounts}>
+                <lightning-combobox label="Account" options={accountOptions} value={accountId} onchange={handleAccount} class="slds-m-bottom_small"></lightning-combobox>
+                <template lwc:if={selectedAccount}>
+                    <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+                        Current followers:
+                        <lightning-formatted-number value={selectedAccount.currentFollowers} class="slds-m-left_xx-small"></lightning-formatted-number>
+                        <template lwc:if={selectedAccount.isManual}>
+                            <lightning-badge label="Logged by hand" class="slds-m-left_x-small"></lightning-badge>
+                        </template>
+                        <template lwc:else>
+                            <lightning-badge label="Synced automatically" class="slds-m-left_x-small"></lightning-badge>
+                        </template>
+                    </p>
+                </template>
+
+                <lightning-radio-group name="mode" label="What are you logging?" type="button" options={modeOptions} value={mode} onchange={handleMode} class="slds-m-bottom_small"></lightning-radio-group>
+
+                <template lwc:if={isFollowers}>
+                    <lightning-input type="date" label="Date" value={snapshotDate} onchange={handleSnapshotDate}></lightning-input>
+                    <lightning-layout multiple-rows>
+                        <template for:each={snapshotFields} for:item="field">
+                            <lightning-layout-item key={field.key} size="6" medium-device-size="4" padding="around-small">
+                                <lightning-input type="number" label={field.label} value={field.value} data-field={field.key} min="0" onchange={handleSnapshotField}></lightning-input>
+                            </lightning-layout-item>
+                        </template>
+                    </lightning-layout>
+                    <lightning-button variant="brand" label="Save follower snapshot" onclick={handleSaveSnapshot} disabled={isSaving} stretch class="save-snapshot"></lightning-button>
+                </template>
+
+                <template lwc:if={isPost}>
+                    <lightning-combobox label="Post" options={postOptions} value={postId} onchange={handlePost} class="slds-m-bottom_x-small"></lightning-combobox>
+                    <lightning-input label="Title or caption" value={post.title} data-field="title" onchange={handlePostField} required={isNewPost}></lightning-input>
+                    <lightning-input type="url" label="Link" value={post.url} data-field="url" onchange={handlePostField}></lightning-input>
+                    <lightning-layout multiple-rows>
+                        <lightning-layout-item size="6" padding="around-small">
+                            <lightning-combobox label="Type" options={typeOptions} value={post.contentType} data-field="contentType" onchange={handlePostCombo}></lightning-combobox>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="6" padding="around-small">
+                            <lightning-input type="date" label="Published" value={post.publishedDate} data-field="publishedDate" onchange={handlePostField}></lightning-input>
+                        </lightning-layout-item>
+                        <template for:each={postMetricFields} for:item="field">
+                            <lightning-layout-item key={field.key} size="6" medium-device-size="4" padding="around-small">
+                                <lightning-input type="number" label={field.label} value={field.value} data-field={field.key} min="0" onchange={handlePostField}></lightning-input>
+                            </lightning-layout-item>
+                        </template>
+                    </lightning-layout>
+                    <lightning-combobox label="Idea (optional)" options={ideaOptions} value={post.ideaId} data-field="ideaId" onchange={handlePostCombo} class="slds-m-bottom_small"></lightning-combobox>
+                    <lightning-button variant="brand" label="Save post stats" onclick={handleSavePost} disabled={isSaving} stretch class="save-post"></lightning-button>
+                </template>
+            </template>
+            <template lwc:elseif={isReady}>
+                <p class="slds-text-color_weak">Create a Social Account first, for example your Instagram profile with Sync Mode set to Manual.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

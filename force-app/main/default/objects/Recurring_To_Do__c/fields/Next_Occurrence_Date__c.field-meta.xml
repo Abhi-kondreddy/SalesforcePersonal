@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Next_Occurrence_Date__c</fullName>
+    <description>Next day this rule will create a to-do. Maintained automatically. Blank when the rule is paused or has ended.</description>
+    <label>Next Occurrence</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

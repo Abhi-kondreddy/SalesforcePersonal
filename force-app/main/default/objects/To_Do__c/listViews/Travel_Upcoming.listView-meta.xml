@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Travel_Upcoming</fullName>
+    <columns>NAME</columns>
+    <columns>Sub_Type__c</columns>
+    <columns>Status__c</columns>
+    <columns>Priority_Start_Date__c</columns>
+    <columns>Is_Priority__c</columns>
+    <columns>Trip__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Type__c</field>
+        <operation>equals</operation>
+        <value>Travel</value>
+    </filters>
+    <filters>
+        <field>Status__c</field>
+        <operation>notEqual</operation>
+        <value>Completed</value>
+    </filters>
+    <filters>
+        <field>Status__c</field>
+        <operation>notEqual</operation>
+        <value>Cancelled</value>
+    </filters>
+    <label>Travel Upcoming</label>
+</ListView>

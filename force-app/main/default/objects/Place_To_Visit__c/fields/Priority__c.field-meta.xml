@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Priority__c</fullName>
+    <description>How important this stop is.</description>
+    <inlineHelpText>Must See, Nice to Have, or If Time.</inlineHelpText>
+    <label>Priority</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Must See</fullName>
+                <default>true</default>
+                <label>Must See</label>
+            </value>
+            <value>
+                <fullName>Nice to Have</fullName>
+                <default>false</default>
+                <label>Nice to Have</label>
+            </value>
+            <value>
+                <fullName>If Time</fullName>
+                <default>false</default>
+                <label>If Time</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,15 @@
+<template>
+    <section class="picker">
+        <template lwc:if={errorMessage}>
+            <p class="error" role="alert">{errorMessage}</p>
+        </template>
+        <lightning-combobox
+            label="Trip day"
+            value={dayId}
+            options={options}
+            placeholder="Choose a day from this trip"
+            onchange={handleChange}
+        ></lightning-combobox>
+        <p class="hint">Only days from this trip are listed.</p>
+    </section>
+</template>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Booked_Cost__c</fullName>
+    <description>Sum of booking costs, leaving out refunded bookings.</description>
+    <inlineHelpText>Calculated from bookings.</inlineHelpText>
+    <label>Booked Cost</label>
+    <summarizedField>Booking__c.Cost__c</summarizedField>
+    <summaryFilterItems>
+        <field>Booking__c.Payment_Status__c</field>
+        <operation>notEqual</operation>
+        <value>Refunded</value>
+    </summaryFilterItems>
+    <summaryForeignKey>Booking__c.Trip__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

@@ -1,0 +1,41 @@
+<template>
+    <lightning-modal-header label={header}></lightning-modal-header>
+    <lightning-modal-body>
+        <div class="body">
+            <lightning-input
+                type="date"
+                label="Day"
+                value={progressDate}
+                max={todayIso}
+                field-level-help="Pick yesterday if you forgot to log it last night."
+                onchange={handleDate}
+                required
+            ></lightning-input>
+            <lightning-combobox
+                label="Status"
+                value={status}
+                options={statusOptions}
+                onchange={handleStatus}
+                required
+            ></lightning-combobox>
+            <lightning-textarea
+                label="Reason"
+                value={reason}
+                placeholder="Why this status? (e.g. reason if missed or on hold)"
+                onchange={handleReason}
+            ></lightning-textarea>
+            <lightning-slider label="Progress" min="0" max="100" step="5" value={percent} onchange={handlePercent}></lightning-slider>
+            <p class="percent">{percentLabel}</p>
+            <lightning-textarea label="What did you do?" value={details} onchange={handleDetails}></lightning-textarea>
+            <lightning-input type="number" label="Minutes spent" min="0" value={minutes} onchange={handleMinutes}></lightning-input>
+            <lightning-input type="checkbox" label="Mark complete" checked={markComplete} onchange={handleComplete}></lightning-input>
+            <template if:true={errorMessage}>
+                <p class="error" role="alert">{errorMessage}</p>
+            </template>
+        </div>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+        <lightning-button variant="brand" label="Save progress" onclick={handleSave} disabled={isSaving}></lightning-button>
+    </lightning-modal-footer>
+</template>

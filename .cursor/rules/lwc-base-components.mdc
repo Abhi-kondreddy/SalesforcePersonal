@@ -1,0 +1,31 @@
+---
+description: Build LWC UI from Lightning base components, not raw HTML elements
+globs: force-app/**/lwc/**
+alwaysApply: false
+---
+
+# Use Lightning base components
+
+When writing or changing LWC markup, compose the UI from Lightning base components and SLDS utility classes. Do not hand-roll controls with plain HTML and custom CSS.
+
+| Need | Use | Not |
+|------|-----|-----|
+| Button, chip, toggle | `lightning-button`, `lightning-button-icon`, `lightning-button-stateful` (`variant="brand"` for selected) | `<button class="chip">` |
+| Card / section | `lightning-card` (title, `actions` slot) | `<section class="card">` |
+| Grid / tiles | `lightning-layout` + `lightning-layout-item` | custom CSS grid |
+| Status / count pill | `lightning-badge` | `<span class="pill">` |
+| Numbers, dates, currency | `lightning-formatted-number`, `-date-time`, `-text` | string-built labels |
+| Inputs, pickers | `lightning-input`, `lightning-combobox`, `lightning-checkbox-group` | `<input>`, `<select>` |
+| Progress | `lightning-progress-bar`, `lightning-progress-ring` | div-width bars |
+
+- Spacing and typography come from SLDS classes (`slds-m-top_small`, `slds-text-title`), not new CSS.
+- Keep custom CSS only for things with no base component (for example SVG charts).
+- Read `data-*` attributes from `event.currentTarget.dataset` on the base component.
+
+```html
+<!-- BAD -->
+<button class="category-chip selected" data-id={chip.id} onclick={pick}>{chip.label}</button>
+
+<!-- GOOD -->
+<lightning-button label={chip.label} variant={chip.variant} data-id={chip.id} onclick={pick}></lightning-button>
+```

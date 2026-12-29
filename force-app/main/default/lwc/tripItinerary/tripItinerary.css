@@ -1,0 +1,42 @@
+.shell {
+    max-width: 760px;
+}
+
+.tray,
+.day {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+h2 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.55rem 0;
+    border-top: 1px solid #f0f0f0;
+}
+
+.name {
+    margin: 0;
+    font-weight: 650;
+}
+
+.kind,
+.muted {
+    margin: 0;
+    color: #5c5c5c;
+    font-size: 0.8rem;
+}
+
+.error {
+    color: #ba0517;
+}

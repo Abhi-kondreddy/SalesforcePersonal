@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Linked_Expense__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Money expense created from this trip expense.</description>
+    <inlineHelpText>Maintained by the sync. Do not edit.</inlineHelpText>
+    <label>Linked Expense</label>
+    <referenceTo>Expense__c</referenceTo>
+    <relationshipLabel>Source Trip Expenses</relationshipLabel>
+    <relationshipName>Source_Trip_Expenses</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

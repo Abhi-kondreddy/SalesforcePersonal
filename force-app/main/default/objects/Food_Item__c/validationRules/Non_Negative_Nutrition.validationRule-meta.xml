@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Non_Negative_Nutrition</fullName>
+    <active>true</active>
+    <description>Per-serving nutrition cannot be negative.</description>
+    <errorConditionFormula>OR(Calories_Per_Serving__c &lt; 0, Protein_Per_Serving_g__c &lt; 0, Carbs_Per_Serving_g__c &lt; 0, Fat_Per_Serving_g__c &lt; 0, Base_Quantity__c &lt; 0)</errorConditionFormula>
+    <errorMessage>Nutrition values per serving cannot be negative.</errorMessage>
+</ValidationRule>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Goal_Progress_Percent__c</fullName>
+    <description>Share of the way from start to target weight. Maintenance goals show 100% while within 0.5 of the target.</description>
+    <formula>IF(
+    ISBLANK(Target_Weight__c),
+    0,
+    IF(
+        OR(ISPICKVAL(Goal_Type__c, &quot;Maintenance&quot;), ISBLANK(Start_Weight__c), Start_Weight__c = Target_Weight__c),
+        IF(ABS(BLANKVALUE(Current_Weight__c, Start_Weight__c) - Target_Weight__c) &lt;= 0.5, 1, 0),
+        MIN(1, MAX(0, (Start_Weight__c - BLANKVALUE(Current_Weight__c, Start_Weight__c)) / (Start_Weight__c - Target_Weight__c)))
+    )
+)</formula>
+    <label>Goal Progress %</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>1</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Auto_From_Booking__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Set when the expense was created from a paid booking. The booking keeps it in step and removes it when the booking is no longer paid.</description>
+    <inlineHelpText>Created from a paid booking. Edit the booking to change it.</inlineHelpText>
+    <label>From Booking</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

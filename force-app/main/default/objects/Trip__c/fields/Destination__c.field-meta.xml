@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Destination__c</fullName>
+    <description>City or region this trip is built around.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Enter the main destination, such as Kyoto or Goa.</inlineHelpText>
+    <label>Destination</label>
+    <length>120</length>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

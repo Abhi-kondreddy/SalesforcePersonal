@@ -1,0 +1,58 @@
+<template>
+    <div class="quick">
+        <div class="actions">
+            <lightning-button label={buttonLabel} onclick={toggle}></lightning-button>
+        </div>
+        <template lwc:if={open}>
+            <div class="form">
+                <lightning-combobox
+                    lwc:if={isAny}
+                    label="What are you adding?"
+                    value={kind}
+                    options={kindOptions}
+                    onchange={handleKind}
+                ></lightning-combobox>
+                <lightning-input label="Name" value={name} onchange={handleName} required></lightning-input>
+                <lightning-combobox
+                    label={choiceLabel}
+                    value={choice}
+                    options={choiceOptions}
+                    onchange={handleChoice}
+                ></lightning-combobox>
+                <lightning-combobox
+                    lwc:if={secondIsPicklist}
+                    label={secondLabel}
+                    value={second}
+                    options={secondOptions}
+                    onchange={handleSecond}
+                ></lightning-combobox>
+                <lightning-input lwc:else label={secondLabel} value={second} onchange={handleSecond}></lightning-input>
+                <lightning-combobox
+                    lwc:if={isBooking}
+                    label="Spend type"
+                    value={spendType}
+                    options={spendTypeOptions}
+                    placeholder="Choose a spend type for this trip"
+                    onchange={handleSpendType}
+                ></lightning-combobox>
+                <lightning-input
+                    lwc:if={isBooking}
+                    type="number"
+                    label="Cost"
+                    value={cost}
+                    step="0.01"
+                    min="0"
+                    onchange={handleCost}
+                ></lightning-input>
+                <lightning-combobox
+                    lwc:if={hasDays}
+                    label="Day"
+                    value={tripDayId}
+                    options={dayOptions}
+                    onchange={handleDay}
+                ></lightning-combobox>
+                <lightning-button variant="brand" label="Save" onclick={save} disabled={saving}></lightning-button>
+            </div>
+        </template>
+    </div>
+</template>

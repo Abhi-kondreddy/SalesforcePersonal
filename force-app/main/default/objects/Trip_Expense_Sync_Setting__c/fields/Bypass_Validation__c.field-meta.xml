@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bypass_Validation__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When true, mirrored trip expenses can be saved by the sync service.</description>
+    <inlineHelpText>Set only by TripExpenseSyncService for the current user during a sync.</inlineHelpText>
+    <label>Bypass Validation</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

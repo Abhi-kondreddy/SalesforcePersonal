@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Content Studio Alert</customNotifTypeName>
+    <description>Sync results, new comments, and milestones from Content Studio.</description>
+    <desktop>true</desktop>
+    <masterLabel>Content Studio Alert</masterLabel>
+    <mobile>true</mobile>
+    <slack>false</slack>
+</CustomNotificationType>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Paid_From_Account__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <description>Account the money came from. Copied to the matching expense in Money.</description>
+    <inlineHelpText>Account this was paid from. Shown on the matching Money expense.</inlineHelpText>
+    <label>Paid From Account</label>
+    <lookupFilter>
+        <active>true</active>
+        <filterItems>
+            <field>Deposited_Account__c.Active__c</field>
+            <operation>equals</operation>
+            <value>True</value>
+        </filterItems>
+        <isOptional>true</isOptional>
+    </lookupFilter>
+    <referenceTo>Deposited_Account__c</referenceTo>
+    <relationshipLabel>Trip Expenses Paid</relationshipLabel>
+    <relationshipName>Trip_Expenses_Paid</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

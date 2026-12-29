@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Mobile-first Quick Expense Logger landing page with monthly spending pulse and recent transactions.</description>
+    <flexiPage>Expense_Tracker_Home</flexiPage>
+    <label>Quick Log</label>
+    <motif>Custom41: Stack of Cash</motif>
+</CustomTab>

@@ -1,0 +1,35 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:link">
+        <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" slot="actions" onclick={load}></lightning-button-icon>
+        <div class="slds-p-horizontal_small">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+            </template>
+            <template lwc:if={hasPosts}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">Pick a post, choose the idea it came from, then link them.</p>
+                <lightning-datatable
+                    key-field="recordId"
+                    data={posts}
+                    columns={columns}
+                    max-row-selection="1"
+                    selected-rows={selectedRows}
+                    onrowselection={handleRowSelection}
+                ></lightning-datatable>
+                <lightning-layout vertical-align="end" class="slds-m-top_small">
+                    <lightning-layout-item flexibility="grow">
+                        <lightning-combobox label="Idea" options={ideaOptions} value={selectedIdeaId} onchange={handleIdea} placeholder="Choose an idea"></lightning-combobox>
+                    </lightning-layout-item>
+                    <lightning-layout-item padding="horizontal-small">
+                        <lightning-button variant="brand" label="Link" onclick={handleLink} disabled={linkDisabled} class="link-button"></lightning-button>
+                    </lightning-layout-item>
+                </lightning-layout>
+            </template>
+            <template lwc:elseif={isReady}>
+                <p class="slds-text-color_weak">Every posted video is linked to an idea.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

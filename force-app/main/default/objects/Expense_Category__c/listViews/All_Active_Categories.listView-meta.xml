@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_Active_Categories</fullName>
+    <columns>NAME</columns>
+    <columns>Category_Type__c</columns>
+    <columns>Current_Month_Spent__c</columns>
+    <columns>Monthly_Budget__c</columns>
+    <columns>Remaining_Budget__c</columns>
+    <columns>Budget_Status__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Is_Active__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>Active Categories</label>
+</ListView>

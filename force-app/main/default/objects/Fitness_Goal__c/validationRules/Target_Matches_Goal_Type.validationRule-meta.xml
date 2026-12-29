@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Target_Matches_Goal_Type</fullName>
+    <active>true</active>
+    <description>A weight loss goal needs a target below the start weight, and a weight gain goal a target above it. Checked when the goal is created or these values change.</description>
+    <errorConditionFormula>AND(OR(ISNEW(), ISCHANGED(Goal_Type__c), ISCHANGED(Start_Weight__c), ISCHANGED(Target_Weight__c)), NOT(ISBLANK(Start_Weight__c)), NOT(ISBLANK(Target_Weight__c)), OR(AND(ISPICKVAL(Goal_Type__c, &quot;Weight Loss&quot;), Target_Weight__c &gt;= Start_Weight__c), AND(ISPICKVAL(Goal_Type__c, &quot;Weight Gain&quot;), Target_Weight__c &lt;= Start_Weight__c)))</errorConditionFormula>
+    <errorDisplayField>Target_Weight__c</errorDisplayField>
+    <errorMessage>For weight loss the target must be below the start weight; for weight gain it must be above. Use Maintenance to hold a weight.</errorMessage>
+</ValidationRule>

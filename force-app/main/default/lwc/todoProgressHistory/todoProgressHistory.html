@@ -1,0 +1,32 @@
+<template>
+    <section class="history">
+        <div class="title-row">
+            <h2>Progress</h2>
+            <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" onclick={load}></lightning-button-icon>
+        </div>
+        <template if:true={isLoading}>
+            <lightning-spinner alternative-text="Loading progress" size="small"></lightning-spinner>
+        </template>
+        <template if:true={isEmpty}>
+            <p class="empty">No progress logged yet.</p>
+        </template>
+        <template for:each={entries} for:item="entry">
+            <article key={entry.id} class="card">
+                <div class="title-row">
+                    <strong>{entry.date}</strong>
+                    <span class={entry.badgeClass}>{entry.statusLabel}</span>
+                </div>
+                <p class="meta">{entry.percent} {entry.minutes}</p>
+                <template if:true={entry.reason}>
+                    <p><strong>Reason:</strong> {entry.reason}</p>
+                </template>
+                <template if:true={entry.details}>
+                    <p>{entry.details}</p>
+                </template>
+            </article>
+        </template>
+        <template if:true={errorMessage}>
+            <p class="error" role="alert">{errorMessage}</p>
+        </template>
+    </section>
+</template>

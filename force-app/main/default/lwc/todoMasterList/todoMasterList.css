@@ -1,0 +1,104 @@
+:host {
+    display: block;
+}
+
+.heading {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+}
+
+.chips {
+    display: flex;
+    gap: 0.45rem;
+    overflow-x: auto;
+    margin: 0.75rem 0;
+    padding-bottom: 0.2rem;
+}
+
+.chip {
+    flex: 0 0 auto;
+    min-height: 40px;
+    border-radius: 999px;
+    border: 0;
+    background: #fff;
+    padding: 0 0.8rem;
+    color: #24384c;
+}
+
+.chip.active {
+    background: #0b5cab;
+    color: #fff;
+}
+
+.card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 8px 24px rgba(16, 36, 62, 0.06);
+}
+
+.title-row,
+.actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.title-row {
+    justify-content: space-between;
+}
+
+h3 {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.meta,
+.description,
+.empty {
+    margin: 0.4rem 0 0;
+    color: #5f6b7a;
+}
+
+.badge {
+    border-radius: 999px;
+    background: #eef1f4;
+    padding: 0.2rem 0.55rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.actions {
+    margin-top: 0.85rem;
+    flex-wrap: wrap;
+}
+
+.primary,
+.secondary,
+.quiet {
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    padding: 0 0.9rem;
+    font-weight: 700;
+}
+
+.primary {
+    background: #0b5cab;
+    color: #fff;
+}
+
+.secondary {
+    background: #e8eef5;
+    color: #10243e;
+}
+
+.quiet {
+    background: transparent;
+    color: #ba0517;
+}
+
+.error {
+    color: #ba0517;
+}

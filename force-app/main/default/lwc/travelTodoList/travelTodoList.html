@@ -1,0 +1,21 @@
+<template>
+    <section class="section">
+        <h2 class="heading">Travel</h2>
+        <template if:true={isEmpty}>
+            <p class="empty">No open travel to-dos. Add one and set the date it should move to Priority.</p>
+        </template>
+        <template for:each={rows} for:item="item">
+            <article key={item.recordId} class="card">
+                <div class="title-row">
+                    <h3>{item.name}</h3>
+                    <span class="badge">{item.status}</span>
+                </div>
+                <p class="timing">{item.timing}</p>
+                <p class="meta">{item.meta}</p>
+                <template if:true={item.hasTrip}>
+                    <button type="button" class="link" data-id={item.tripId} onclick={handleOpenTrip}>{item.tripName}</button>
+                </template>
+            </article>
+        </template>
+    </section>
+</template>

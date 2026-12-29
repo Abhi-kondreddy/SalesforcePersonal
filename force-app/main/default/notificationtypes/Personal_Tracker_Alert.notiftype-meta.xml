@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Personal Tracker Alert</customNotifTypeName>
+    <description>Evening priority nudges, budget alerts, and weekly snapshot notices.</description>
+    <desktop>true</desktop>
+    <masterLabel>Personal Tracker Alert</masterLabel>
+    <mobile>true</mobile>
+    <slack>false</slack>
+</CustomNotificationType>

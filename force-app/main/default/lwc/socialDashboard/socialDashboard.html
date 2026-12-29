@@ -1,0 +1,238 @@
+<template>
+    <div class="shell">
+        <template lwc:if={isLoading}>
+            <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+        </template>
+        <template lwc:if={errorMessage}>
+            <div class="error" role="alert">{errorMessage}</div>
+        </template>
+
+        <template lwc:if={dashboard}>
+            <section class="hero" aria-label="All channels">
+                <div class="hero-top">
+                    <div>
+                        <p class="eyebrow">Social dashboard</p>
+                        <h2 class="hero-title">All channels</h2>
+                    </div>
+                    <div class="hero-actions">
+                        <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" variant="border-inverse" onclick={load}></lightning-button-icon>
+                    </div>
+                </div>
+                <div class="totals">
+                    <template for:each={totals} for:item="item">
+                        <div key={item.key} class="total">
+                            <span class="total-value">{item.value}</span>
+                            <span class="total-label">{item.label}</span>
+                        </div>
+                    </template>
+                </div>
+                <div class="hero-links">
+                    <lightning-button label="Comments inbox" icon-name="utility:comments" data-page="Comments_Inbox" onclick={openPage}></lightning-button>
+                    <lightning-button label="Log by hand" icon-name="utility:edit" data-page="Quick_Social_Log" onclick={openPage}></lightning-button>
+                </div>
+            </section>
+
+            <template lwc:if={showEmpty}>
+                <div class="panel empty">No active channels. Add a social account and mark it active to see it here.</div>
+            </template>
+
+            <template lwc:if={showChannelPicker}>
+                <div class="chips" role="group" aria-label="Channel">
+                    <template for:each={channelOptions} for:item="option">
+                        <button key={option.id} type="button" class={option.className} data-id={option.id} onclick={handleSelectChannel}>{option.label}</button>
+                    </template>
+                </div>
+            </template>
+
+            <template lwc:if={channel}>
+                <section class="panel channel-head" style={channel.headerStyle}>
+                    <lightning-icon icon-name={channel.iconName} size="medium" alternative-text={channel.platform}></lightning-icon>
+                    <div class="channel-id">
+                        <a href="#" class="channel-name" data-id={channel.recordId} onclick={openRecord}>{channel.name}</a>
+                        <p class="muted">
+                            {channel.platform} ·
+                            <template lwc:if={channel.profileUrl}>
+                                <a href={channel.profileUrl} target="_blank" rel="noopener">{channel.handleLabel}</a>
+                            </template>
+                            <template lwc:else>{channel.handleLabel}</template>
+                        </p>
+                    </div>
+                    <span class={channel.syncClass}>{channel.syncLabel}</span>
+                </section>
+
+                <div class="kpis">
+                    <template for:each={channel.kpis} for:item="item">
+                        <div key={item.key} class={item.className}>
+                            <span class="kpi-label">{item.label}</span>
+                            <span class="kpi-value">{item.value}</span>
+                            <span class="kpi-note">{item.note}</span>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="grid">
+                    <section class="panel">
+                        <h3 class="panel-title">{channel.followerNoun} over time</h3>
+                        <template lwc:if={channel.followersChart.hasChart}>
+                            <svg viewBox="0 0 300 110" class="line-svg" role="img" aria-label="Followers over time">
+                                <polyline class="line-path" points={channel.followersChart.points}></polyline>
+                                <template for:each={channel.followersChart.dots} for:item="dot">
+                                    <circle key={dot.key} cx={dot.cx} cy={dot.cy} r="2.5" class="line-dot"><title>{dot.title}</title></circle>
+                                </template>
+                            </svg>
+                            <div class="axis"><span>{channel.followersChart.startLabel}</span><span>{channel.followersChart.minLabel} – {channel.followersChart.maxLabel}</span><span>{channel.followersChart.endLabel}</span></div>
+                        </template>
+                        <template lwc:else>
+                            <p class="muted">A trend line appears once there are two days of history.</p>
+                        </template>
+                        <p class="footnote">{channel.trackingNote}</p>
+                    </section>
+
+                    <section class="panel">
+                        <h3 class="panel-title">Views gained per day</h3>
+                        <template lwc:if={channel.viewsChart.hasChart}>
+                            <div class="columns">
+                                <template for:each={channel.viewsChart.bars} for:item="bar">
+                                    <div key={bar.key} class="column" title={bar.title}><div class="column-fill" style={bar.style}></div></div>
+                                </template>
+                            </div>
+                            <div class="axis"><span>{channel.viewsChart.startLabel}</span><span>{channel.viewsChart.total} views</span><span>{channel.viewsChart.endLabel}</span></div>
+                            <template lwc:if={channel.viewsChart.allZero}>
+                                <p class="footnote">No new views were recorded on these days.</p>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <p class="muted">Daily view gains appear after the second sync.</p>
+                        </template>
+                    </section>
+                </div>
+
+                <template lwc:if={channel.hasMetrics}>
+                    <section class="panel">
+                        <h3 class="panel-title">{channel.metricsTitle}</h3>
+                        <div class="metrics">
+                            <template for:each={channel.metrics} for:item="metric">
+                                <div key={metric.key} class="metric">
+                                    <span class="metric-value">{metric.display}</span>
+                                    <span class="metric-label">{metric.label}</span>
+                                    <template lwc:if={metric.note}><span class="metric-hint">{metric.note}</span></template>
+                                </div>
+                            </template>
+                        </div>
+                    </section>
+                </template>
+
+                <div class="grid">
+                    <template lwc:if={channel.hasCheckpoints}>
+                        <section class="panel">
+                            <h3 class="panel-title">Average views after posting</h3>
+                            <template for:each={channel.checkpoints} for:item="row">
+                                <div key={row.key} class="bar-row">
+                                    <span class="bar-label">{row.label}</span>
+                                    <div class="bar-track"><div class="bar-fill" style={row.style}></div></div>
+                                    <span class="bar-value">{row.value}</span>
+                                </div>
+                            </template>
+                            <p class="footnote">Each post's views when it reached that age.</p>
+                        </section>
+                    </template>
+
+                    <template lwc:if={channel.hasTypes}>
+                        <section class="panel">
+                            <h3 class="panel-title">Content mix</h3>
+                            <template for:each={channel.byType} for:item="row">
+                                <div key={row.key} class="type-row">
+                                    <div class="type-head">
+                                        <span class="type-label">{row.label}</span>
+                                        <span class="muted">{row.posts} · {row.avgViews} · {row.engagement} engagement</span>
+                                    </div>
+                                    <div class="bar-track"><div class="bar-fill" style={row.style}></div></div>
+                                </div>
+                            </template>
+                        </section>
+                    </template>
+                </div>
+
+                <template lwc:if={channel.highlights.length}>
+                    <div class="grid">
+                        <template for:each={channel.highlights} for:item="item">
+                            <section key={item.key} class="panel highlight">
+                                <span class="eyebrow eyebrow_dark">{item.label}</span>
+                                <a href="#" class="highlight-title" data-id={item.recordId} onclick={openRecord}>{item.title}</a>
+                                <span class="highlight-metric">{item.metric}</span>
+                                <span class="muted">{item.meta}</span>
+                            </section>
+                        </template>
+                    </div>
+                </template>
+
+                <section class="panel">
+                    <h3 class="panel-title">Recent posts</h3>
+                    <template lwc:if={channel.hasRecentPosts}>
+                        <div class="table-wrap">
+                            <table class="posts">
+                                <thead>
+                                    <tr>
+                                        <th>Post</th>
+                                        <th>Posted</th>
+                                        <th class="num">Views</th>
+                                        <th class="num">Views/day</th>
+                                        <th class="num">Likes</th>
+                                        <th class="num">Comments</th>
+                                        <th class="num">Engagement</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={channel.recentPosts} for:item="post">
+                                        <tr key={post.recordId}>
+                                            <td class="post-title">
+                                                <a href="#" data-id={post.recordId} onclick={openRecord}>{post.title}</a>
+                                                <template lwc:if={post.postUrl}>
+                                                    <a href={post.postUrl} target="_blank" rel="noopener" class="external" title="Open on the platform">
+                                                        <lightning-icon icon-name="utility:new_window" size="xx-small" alternative-text="Open on the platform"></lightning-icon>
+                                                    </a>
+                                                </template>
+                                                <span class="muted type-tag">{post.contentType}</span>
+                                            </td>
+                                            <td>{post.dateLabel}</td>
+                                            <td class="num">{post.viewsLabel}</td>
+                                            <td class="num">{post.perDayLabel}</td>
+                                            <td class="num">{post.likesLabel}</td>
+                                            <td class="num">{post.commentsLabel}</td>
+                                            <td class="num">{post.engagementLabel}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <p class="muted">No live posts on this channel yet.</p>
+                    </template>
+                </section>
+
+                <div class="grid">
+                    <section class="panel">
+                        <h3 class="panel-title">Goals</h3>
+                        <template lwc:if={channel.goals.length}>
+                            <template for:each={channel.goals} for:item="item">
+                                <div key={item.key} class="goal">
+                                    <div class="type-head"><span>{item.label}</span><span class="muted">{item.detail}</span></div>
+                                    <div class="bar-track"><div class="bar-fill bar-fill_goal" style={item.barStyle}></div></div>
+                                </div>
+                            </template>
+                        </template>
+                        <template lwc:else>
+                            <p class="muted">No goals yet. Set a followers goal or weekly posting goal on the <a href="#" data-id={channel.recordId} onclick={openRecord}>channel record</a>, or add a milestone.</p>
+                        </template>
+                    </section>
+                    <section class="panel">
+                        <h3 class="panel-title">Comments</h3>
+                        <p>{channel.commentsLabel}</p>
+                        <lightning-button class="slds-m-top_x-small" label="Open inbox" icon-name="utility:comments" data-page="Comments_Inbox" onclick={openPage}></lightning-button>
+                    </section>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

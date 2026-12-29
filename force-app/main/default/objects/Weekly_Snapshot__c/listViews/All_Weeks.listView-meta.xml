@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_Weeks</fullName>
+    <columns>NAME</columns>
+    <columns>Overall_Score__c</columns>
+    <columns>Total_Spent__c</columns>
+    <columns>Budget_Used_Percent__c</columns>
+    <columns>Fitness_Days_On_Target__c</columns>
+    <columns>Weight_Change__c</columns>
+    <columns>Videos_Posted__c</columns>
+    <columns>ToDos_Completed__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All Weeks</label>
+</ListView>

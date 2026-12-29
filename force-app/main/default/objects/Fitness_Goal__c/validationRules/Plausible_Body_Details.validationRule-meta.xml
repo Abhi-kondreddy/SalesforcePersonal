@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Plausible_Body_Details</fullName>
+    <active>true</active>
+    <description>Date of birth cannot be in the future and height must be between 3 and 8 feet. Checked when the goal is created or these values change.</description>
+    <errorConditionFormula>OR(AND(OR(ISNEW(), ISCHANGED(Date_of_Birth__c)), NOT(ISBLANK(Date_of_Birth__c)), Date_of_Birth__c &gt; TODAY()), AND(OR(ISNEW(), ISCHANGED(Height_ft__c)), NOT(ISBLANK(Height_ft__c)), OR(Height_ft__c &lt; 3, Height_ft__c &gt; 8)))</errorConditionFormula>
+    <errorDisplayField>Height_ft__c</errorDisplayField>
+    <errorMessage>Check your details: date of birth cannot be in the future, and height is in feet (between 3 and 8, for example 5.75 for 5 ft 9 in).</errorMessage>
+</ValidationRule>

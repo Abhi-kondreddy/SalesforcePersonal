@@ -1,0 +1,23 @@
+.shell { max-width: 560px; }
+h2 { margin-top: 0; font-size: 1.2rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0; }
+.chip {
+    min-height: 2.75rem;
+    border: 1px solid #747474;
+    background: #fff;
+    border-radius: 1rem;
+    padding: 0.35rem 0.85rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+.chip.selected { background: #0e6ba8; color: #fff; border-color: #0e6ba8; }
+.muted, .locked-hint { color: #5c5c5c; margin: 0 0 0.5rem; }
+.embedded {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.9rem;
+    padding: 0.9rem 1rem 1rem;
+    margin-bottom: 0.85rem;
+}
+.type-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.5rem; }
+.type-add lightning-input { flex: 1 1 12rem; }

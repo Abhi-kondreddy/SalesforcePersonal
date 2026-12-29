@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bill_Payments</fullName>
+    <columns>NAME</columns>
+    <columns>Expense_Date__c</columns>
+    <columns>Recurring_Bill__c</columns>
+    <columns>Amount__c</columns>
+    <columns>Paid_From_Account__c</columns>
+    <columns>Payment_Method__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Recurring_Bill__c</field>
+        <operation>notEqual</operation>
+    </filters>
+    <label>Bill Payments</label>
+</ListView>

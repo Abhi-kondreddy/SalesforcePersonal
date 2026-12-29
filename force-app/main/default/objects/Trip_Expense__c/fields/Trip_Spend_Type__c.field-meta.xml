@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Trip_Spend_Type__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>This trip&apos;s spend type for the expense.</description>
+    <inlineHelpText>Choose a spend type from this trip, or add a new one on the Budget tab.</inlineHelpText>
+    <label>Trip Spend Type</label>
+    <referenceTo>Trip_Spend_Type__c</referenceTo>
+    <relationshipLabel>Trip Expenses</relationshipLabel>
+    <relationshipName>Trip_Expenses</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

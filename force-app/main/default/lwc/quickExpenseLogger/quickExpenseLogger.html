@@ -1,0 +1,304 @@
+<template>
+    <div class="tracker-shell">
+        <!-- Monthly Pulse Summary Card -->
+        <section class="pulse-card slds-m-bottom_medium" aria-label="Monthly spending summary">
+            <div class="pulse-header">
+                <div>
+                    <p class="pulse-eyebrow">Spent This Month</p>
+                    <p class="pulse-primary-amount">
+                        <lightning-formatted-number
+                            value={monthTotal}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </p>
+                </div>
+                <div class="pulse-today-pill">
+                    <span class="pulse-today-label">Today</span>
+                    <span class="pulse-today-value">
+                        <lightning-formatted-number
+                            value={todayTotal}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </span>
+                </div>
+            </div>
+
+            <template lwc:if={hasOverallBudget}>
+                <div class="pulse-budget-block">
+                    <div class="pulse-budget-meta">
+                        <span>Monthly Budget Progress</span>
+                        <span>
+                            {overallBudgetPercentLabel} of
+                            <lightning-formatted-number
+                                value={totalMonthlyBudget}
+                                format-style="currency"
+                                currency-code={currencyCode}
+                            ></lightning-formatted-number>
+                        </span>
+                    </div>
+                    <div
+                        class="progress-track"
+                        role="progressbar"
+                        aria-valuenow={overallBudgetPercentClamped}
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-label="Overall monthly budget used"
+                    >
+                        <div class={overallProgressBarClass} style={overallProgressBarStyle}></div>
+                    </div>
+                </div>
+            </template>
+        </section>
+
+        <!-- Quick Expense Entry Card -->
+        <lightning-card title="Quick Log Expense" icon-name="standard:currency" class="slds-m-bottom_medium">
+            <div slot="actions">
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    alternative-text="Refresh data"
+                    title="Refresh data"
+                    onclick={handleRefresh}
+                    disabled={isLoading}
+                ></lightning-button-icon>
+            </div>
+
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium form-container">
+                <template lwc:if={isSaving}>
+                    <lightning-spinner alternative-text="Saving expense" size="medium"></lightning-spinner>
+                </template>
+
+                <!-- Amount Input -->
+                <div class="amount-wrapper slds-m-bottom_medium">
+                    <label class="field-label" for="expense-amount-input">Amount ({currencyCode})</label>
+                    <input
+                        id="expense-amount-input"
+                        type="number"
+                        inputmode="decimal"
+                        step="0.01"
+                        min="0.01"
+                        placeholder="0.00"
+                        value={amount}
+                        oninput={handleAmountChange}
+                        class="amount-input"
+                        aria-required="true"
+                    />
+                </div>
+
+                <!-- Category Dropdown -->
+                <div class="slds-m-bottom_medium">
+                    <div class="section-row">
+                        <span class="field-label">Category</span>
+                        <button type="button" class="link-button" onclick={handleNewCategory}>
+                            {newCategoryToggleLabel}
+                        </button>
+                    </div>
+
+                    <template lwc:if={showCategoryForm}>
+                        <div class="category-form slds-m-bottom_small">
+                            <lightning-record-edit-form
+                                object-api-name="Expense_Category__c"
+                                onsuccess={handleCategoryCreated}
+                                onerror={handleCategoryError}
+                            >
+                                <lightning-messages></lightning-messages>
+                                <lightning-input-field field-name="Name" required></lightning-input-field>
+                                <lightning-input-field field-name="Category_Type__c"></lightning-input-field>
+                                <lightning-input-field field-name="Monthly_Budget__c"></lightning-input-field>
+                                <lightning-input-field field-name="Color_Hex__c"></lightning-input-field>
+                                <div class="category-form-actions">
+                                    <lightning-button label="Cancel" onclick={handleCancelCategory}></lightning-button>
+                                    <lightning-button variant="brand" type="submit" label="Save Category"></lightning-button>
+                                </div>
+                            </lightning-record-edit-form>
+                        </div>
+                    </template>
+
+                    <template lwc:if={hasCategories}>
+                        <lightning-combobox
+                            label="Category"
+                            variant="label-hidden"
+                            placeholder="Select a category"
+                            value={selectedCategoryId}
+                            options={categoryOptions}
+                            onchange={handleCategoryChange}
+                            required
+                        ></lightning-combobox>
+                    </template>
+
+                    <template lwc:elseif={showEmptyCategoryPrompt}>
+                        <div class="empty-box">
+                            <p class="slds-m-bottom_x-small">No active expense categories yet.</p>
+                            <lightning-button
+                                label="Create First Category"
+                                variant="neutral"
+                                onclick={handleNewCategory}
+                            ></lightning-button>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Date Quick Selector -->
+                <div class="slds-m-bottom_medium">
+                    <span class="field-label">Date</span>
+                    <div class="pill-row" role="group" aria-label="Expense date shortcuts">
+                        <button
+                            type="button"
+                            class={todayChipClass}
+                            data-mode="today"
+                            aria-pressed={isTodaySelected}
+                            onclick={handleDateModeSelect}
+                        >
+                            Today
+                        </button>
+                        <button
+                            type="button"
+                            class={yesterdayChipClass}
+                            data-mode="yesterday"
+                            aria-pressed={isYesterdaySelected}
+                            onclick={handleDateModeSelect}
+                        >
+                            Yesterday
+                        </button>
+                        <button
+                            type="button"
+                            class={customDateChipClass}
+                            data-mode="custom"
+                            aria-pressed={isCustomDateSelected}
+                            onclick={handleDateModeSelect}
+                        >
+                            Pick Date
+                        </button>
+                    </div>
+                    <template lwc:if={isCustomDateSelected}>
+                        <div class="slds-m-top_x-small">
+                            <lightning-input
+                                type="date"
+                                label="Expense Date"
+                                variant="label-hidden"
+                                value={expenseDate}
+                                onchange={handleCustomDateChange}
+                            ></lightning-input>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Payment Method Pills -->
+                <template lwc:if={hasPaymentMethods}>
+                    <div class="slds-m-bottom_medium">
+                        <span class="field-label">Payment Method</span>
+                        <div class="pill-row" role="group" aria-label="Payment method">
+                            <template for:each={paymentMethodOptions} for:item="pm">
+                                <button
+                                    key={pm.value}
+                                    type="button"
+                                    class={pm.chipClass}
+                                    data-value={pm.value}
+                                    aria-pressed={pm.isSelected}
+                                    onclick={handlePaymentMethodSelect}
+                                >
+                                    {pm.value}
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <template lwc:if={hasAccounts}>
+                    <div class="slds-m-bottom_medium">
+                        <lightning-combobox
+                            label="Paid from"
+                            placeholder="Choose an account (optional)"
+                            value={selectedAccountId}
+                            options={accountOptions}
+                            onchange={handleAccountChange}
+                        ></lightning-combobox>
+                    </div>
+                </template>
+
+                <!-- Merchant + Optional Notes -->
+                <div class="slds-m-bottom_small">
+                    <lightning-input
+                        type="text"
+                        label="Merchant / Description"
+                        placeholder="e.g., Grocery Store, Coffee, Uber"
+                        max-length="120"
+                        value={merchant}
+                        onchange={handleMerchantChange}
+                    ></lightning-input>
+                </div>
+
+                <div class="slds-m-bottom_medium">
+                    <button type="button" class="link-button" onclick={handleToggleNotes}>
+                        {notesToggleLabel}
+                    </button>
+                    <template lwc:if={showNotes}>
+                        <div class="slds-m-top_x-small">
+                            <lightning-textarea
+                                label="Notes"
+                                variant="label-hidden"
+                                placeholder="Optional details..."
+                                max-length="255"
+                                value={notes}
+                                onchange={handleNotesChange}
+                            ></lightning-textarea>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Submit Button -->
+                <button
+                    type="button"
+                    class="submit-button"
+                    onclick={handleLogExpense}
+                    disabled={isSubmitDisabled}
+                >
+                    Log Expense
+                </button>
+            </div>
+        </lightning-card>
+
+        <!-- Recent Expenses Feed -->
+        <lightning-card title="Recent Expenses" icon-name="standard:orders">
+            <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+                <template lwc:if={hasRecentExpenses}>
+                    <ul class="expense-list">
+                        <template for:each={recentExpenses} for:item="exp">
+                            <li key={exp.id} class="expense-row">
+                                <div class="expense-main" data-id={exp.id} onclick={handleOpenExpense} role="button" tabindex="0">
+                                    <span class="category-dot expense-row-dot" style={exp.dotStyle}></span>
+                                    <div class="expense-text">
+                                        <p class="expense-title">{exp.title}</p>
+                                        <p class="expense-meta">{exp.subtitle}</p>
+                                    </div>
+                                </div>
+                                <div class="expense-right">
+                                    <span class="expense-amount">
+                                        <lightning-formatted-number
+                                            value={exp.amount}
+                                            format-style="currency"
+                                            currency-code={currencyCode}
+                                        ></lightning-formatted-number>
+                                    </span>
+                                    <lightning-button-icon
+                                        icon-name="utility:delete"
+                                        variant="bare"
+                                        size="small"
+                                        alternative-text="Delete expense"
+                                        title="Delete expense"
+                                        data-id={exp.id}
+                                        onclick={handleDeleteExpense}
+                                    ></lightning-button-icon>
+                                </div>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template lwc:else>
+                    <p class="empty-text">No expenses logged yet. Add your first expense above.</p>
+                </template>
+            </div>
+        </lightning-card>
+    </div>
+</template>

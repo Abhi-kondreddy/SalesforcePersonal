@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Not_Linked_To_Idea</fullName>
+    <columns>NAME</columns>
+    <columns>Social_Account__c</columns>
+    <columns>Content_Type__c</columns>
+    <columns>Published_At__c</columns>
+    <columns>Views__c</columns>
+    <columns>Content_Idea__c</columns>
+    <columns>Tracking_Status__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Content_Idea__c</field>
+        <operation>equals</operation>
+    </filters>
+    <filters>
+        <field>Availability__c</field>
+        <operation>equals</operation>
+        <value>Live</value>
+    </filters>
+    <label>Not Linked to an Idea</label>
+</ListView>

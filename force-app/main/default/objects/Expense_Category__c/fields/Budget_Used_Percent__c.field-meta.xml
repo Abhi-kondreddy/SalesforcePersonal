@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Budget_Used_Percent__c</fullName>
+    <description>Percentage of the monthly budget consumed during the current calendar month.</description>
+    <formula>IF(ISBLANK(Monthly_Budget__c) || Monthly_Budget__c &lt;= 0, 0, Current_Month_Spent__c / Monthly_Budget__c)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Automatically calculated from Current Month Spent divided by Monthly Budget.</inlineHelpText>
+    <label>Budget Used %</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>1</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Trip_Length_Limit</fullName>
+    <active>true</active>
+    <description>Keeps automatic trip-day generation within a year.</description>
+    <errorConditionFormula>End_Date__c - Start_Date__c &gt; 365</errorConditionFormula>
+    <errorDisplayField>End_Date__c</errorDisplayField>
+    <errorMessage>A trip can cover at most 366 days.</errorMessage>
+</ValidationRule>

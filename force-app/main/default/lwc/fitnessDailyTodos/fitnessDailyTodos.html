@@ -1,0 +1,20 @@
+<template>
+    <section class="section">
+        <h2 class="heading">Today's fitness</h2>
+        <template if:true={isEmpty}>
+            <p class="empty">Today's cardio, exercise, protein, and calorie to-dos will appear here.</p>
+        </template>
+        <template for:each={rows} for:item="item">
+            <article key={item.recordId} class="card">
+                <div class="title-row">
+                    <h3>{item.subType}</h3>
+                    <span class={item.statusClass}>{item.status}</span>
+                </div>
+                <p class="value">{item.valueLabel}</p>
+                <div class="track" aria-hidden="true">
+                    <div class="fill" style={item.barStyle}></div>
+                </div>
+            </article>
+        </template>
+    </section>
+</template>

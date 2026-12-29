@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Trip__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Optional trip this to-do is about.</description>
+    <inlineHelpText>Use this for travel to-dos that belong to a trip.</inlineHelpText>
+    <label>Trip</label>
+    <referenceTo>Trip__c</referenceTo>
+    <relationshipLabel>To-Dos</relationshipLabel>
+    <relationshipName>To_Dos</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

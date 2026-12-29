@@ -1,0 +1,24 @@
+.shell { margin-bottom: 0.75rem; }
+.actions, .form { display: flex; justify-content: flex-end; }
+.form { margin-top: 0.5rem; align-items: flex-end; gap: 0.5rem; }
+.form lightning-input { flex: 1; }
+.add {
+    width: auto;
+    height: 1.375rem;
+    min-height: 0;
+    padding: 0 0.5rem;
+    border: 1px solid #747474;
+    border-radius: 0.25rem;
+    background: #ffffff;
+    color: #181818;
+    font-size: 0.75rem;
+    line-height: 1.375rem;
+}
+.types { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+.types li {
+    padding: 0.55rem 0;
+    border-bottom: 1px solid #e5e5e5;
+    font-size: 0.95rem;
+}
+.muted, .error { margin: 0.75rem 0 0; }
+.error { color: #ba0517; }

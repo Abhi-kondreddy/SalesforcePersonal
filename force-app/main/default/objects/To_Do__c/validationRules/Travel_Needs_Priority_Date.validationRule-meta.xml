@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Travel_Needs_Priority_Date</fullName>
+    <active>true</active>
+    <description>A travel to-do needs a Priority Start Date unless it is already on the priority list.</description>
+    <errorConditionFormula>AND(
+  ISPICKVAL(Type__c, &quot;Travel&quot;),
+  NOT(Is_Priority__c),
+  ISBLANK(Priority_Start_Date__c)
+)</errorConditionFormula>
+    <errorDisplayField>Priority_Start_Date__c</errorDisplayField>
+    <errorMessage>Travel to-dos need a Priority Start Date, or move the item to Priority now.</errorMessage>
+</ValidationRule>

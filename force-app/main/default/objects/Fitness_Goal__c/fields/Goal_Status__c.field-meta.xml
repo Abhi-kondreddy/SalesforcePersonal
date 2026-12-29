@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Goal_Status__c</fullName>
+    <description>Compares current weight with the straight-line expected weight for today. On Pace is within 0.5, Close is within 1.5, otherwise Deviating. Direction follows Goal Type.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    OR(ISBLANK(Start_Date__c), ISBLANK(Target_Date__c), ISBLANK(Current_Weight__c), ISBLANK(Start_Weight__c), ISBLANK(Target_Weight__c)),
+    &quot;In Progress&quot;,
+    IF(
+        OR(
+            AND(ISPICKVAL(Goal_Type__c, &quot;Weight Loss&quot;), Current_Weight__c &lt;= Target_Weight__c),
+            AND(ISPICKVAL(Goal_Type__c, &quot;Weight Gain&quot;), Current_Weight__c &gt;= Target_Weight__c),
+            AND(NOT(ISPICKVAL(Goal_Type__c, &quot;Weight Loss&quot;)), NOT(ISPICKVAL(Goal_Type__c, &quot;Weight Gain&quot;)), ABS(Current_Weight__c - Target_Weight__c) &lt;= 0.5)
+        ),
+        &quot;Achieved&quot;,
+        IF(
+            ISPICKVAL(Goal_Type__c, &quot;Weight Gain&quot;),
+            IF(
+                Current_Weight__c - (Start_Weight__c + (Target_Weight__c - Start_Weight__c) * IF(Target_Date__c &lt;= Start_Date__c, 1, MIN(1, MAX(0, (TODAY() - Start_Date__c) / (Target_Date__c - Start_Date__c))))) &gt;= -0.5,
+                &quot;On Pace&quot;,
+                IF(
+                    Current_Weight__c - (Start_Weight__c + (Target_Weight__c - Start_Weight__c) * IF(Target_Date__c &lt;= Start_Date__c, 1, MIN(1, MAX(0, (TODAY() - Start_Date__c) / (Target_Date__c - Start_Date__c))))) &gt;= -1.5,
+                    &quot;Close&quot;,
+                    &quot;Deviating&quot;
+                )
+            ),
+            IF(
+                ISPICKVAL(Goal_Type__c, &quot;Weight Loss&quot;),
+                IF(
+                    Current_Weight__c - (Start_Weight__c + (Target_Weight__c - Start_Weight__c) * IF(Target_Date__c &lt;= Start_Date__c, 1, MIN(1, MAX(0, (TODAY() - Start_Date__c) / (Target_Date__c - Start_Date__c))))) &lt;= 0.5,
+                    &quot;On Pace&quot;,
+                    IF(
+                        Current_Weight__c - (Start_Weight__c + (Target_Weight__c - Start_Weight__c) * IF(Target_Date__c &lt;= Start_Date__c, 1, MIN(1, MAX(0, (TODAY() - Start_Date__c) / (Target_Date__c - Start_Date__c))))) &lt;= 1.5,
+                        &quot;Close&quot;,
+                        &quot;Deviating&quot;
+                    )
+                ),
+                IF(
+                    ABS(Current_Weight__c - (Start_Weight__c + (Target_Weight__c - Start_Weight__c) * IF(Target_Date__c &lt;= Start_Date__c, 1, MIN(1, MAX(0, (TODAY() - Start_Date__c) / (Target_Date__c - Start_Date__c)))))) &lt;= 0.5,
+                    &quot;On Pace&quot;,
+                    IF(
+                        ABS(Current_Weight__c - (Start_Weight__c + (Target_Weight__c - Start_Weight__c) * IF(Target_Date__c &lt;= Start_Date__c, 1, MIN(1, MAX(0, (TODAY() - Start_Date__c) / (Target_Date__c - Start_Date__c)))))) &lt;= 1.5,
+                        &quot;Close&quot;,
+                        &quot;Deviating&quot;
+                    )
+                )
+            )
+        )
+    )
+)</formula>
+    <label>Goal Status</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

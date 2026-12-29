@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>Content_Idea__c</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>Video ideas with stage, priority, task progress, and time spent.</description>
+    <label>Content Ideas Overview</label>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Name</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Stage__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Format__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Is_Priority__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Priority_Level__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Days_In_Stage__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Open_Tasks__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Completed_Tasks__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Total_Time_Spent_Minutes__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Posted_Count__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Target_Publish_Date__c</field>
+            <table>Content_Idea__c</table>
+        </columns>
+        <masterLabel>Content Ideas</masterLabel>
+    </sections>
+</ReportType>

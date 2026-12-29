@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Map_Link__c</fullName>
+    <description>Map URL for this place.</description>
+    <inlineHelpText>A Google Maps or Apple Maps link.</inlineHelpText>
+    <label>Map Link</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Url</type>
+</CustomField>

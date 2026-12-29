@@ -1,0 +1,122 @@
+<template>
+    <div class="shell">
+        <template lwc:if={isLoading}>
+            <lightning-spinner alternative-text="Loading trips" size="small"></lightning-spinner>
+        </template>
+        <template lwc:elseif={errorMessage}>
+            <p class="error" role="alert">{errorMessage}</p>
+        </template>
+        <template lwc:else>
+            <template lwc:if={hasActive}>
+                <section class="today-card" aria-label="Today on your trip">
+                    <p class="eyebrow">Today</p>
+                    <h2>{active.destination}</h2>
+                    <p class="sub">{active.dayName} · {active.packing}</p>
+                    <p class="remaining">
+                        <lightning-formatted-number
+                            value={active.remaining}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                        <span> left in the budget</span>
+                    </p>
+                    <lightning-button label="Open trip" data-id={active.tripId} onclick={openTrip}></lightning-button>
+                </section>
+
+                    <section class="day-list" aria-label="Today's to-do list">
+                    <h2 class="section-title">Today's to-do</h2>
+                    <template lwc:if={active.hasTodos}>
+                        <template for:each={active.todos} for:item="row">
+                            <label key={row.id} class="check-row">
+                                <input type="checkbox" checked={row.done} data-id={row.id} onchange={toggleTodo} />
+                                <span>
+                                    <span class="row-title">{row.title}</span>
+                                    <span class="row-meta">{row.meta}</span>
+                                </span>
+                            </label>
+                        </template>
+                    </template>
+                    <p lwc:else class="empty">No to-dos for today.</p>
+                </section>
+
+                <section class="day-list" aria-label="Today's places">
+                    <h2 class="section-title">Today's places</h2>
+                    <template lwc:if={active.hasPlaces}>
+                        <template for:each={active.places} for:item="row">
+                            <p key={row.id} class="plan-line">{row.title} <span>{row.meta}</span></p>
+                        </template>
+                    </template>
+                    <p lwc:else class="empty">No places on today's list.</p>
+                </section>
+
+                <section class="day-list" aria-label="Today's shots, videos, and photos">
+                    <h2 class="section-title">Shots, videos and photos</h2>
+                    <template lwc:if={active.hasShots}>
+                        <template for:each={active.shots} for:item="row">
+                            <article key={row.id} class="shot-row">
+                                <div>
+                                    <p class="row-title">{row.title}</p>
+                                    <p class="row-meta">{row.meta}</p>
+                                    <p class="row-meta" lwc:if={row.hook}>{row.hook}</p>
+                                </div>
+                                <lightning-button
+                                    label={row.actionLabel}
+                                    data-id={row.id}
+                                    disabled={row.done}
+                                    onclick={markShot}
+                                ></lightning-button>
+                            </article>
+                        </template>
+                    </template>
+                    <p lwc:else class="empty">No shots planned for today.</p>
+                </section>
+
+                <template lwc:if={active.hasBookings}>
+                    <section class="day-list" aria-label="Today's bookings">
+                        <h2 class="section-title">Today's bookings</h2>
+                        <template for:each={active.bookings} for:item="row">
+                            <p key={row.id} class="plan-line">{row.title} <span>{row.meta}</span></p>
+                        </template>
+                    </section>
+                </template>
+            </template>
+
+            <template lwc:if={resolvedTripId}>
+                <section class="day-list" aria-label="Log an expense for a trip">
+                    <lightning-combobox
+                        lwc:if={hasManyTrips}
+                        label="Trip"
+                        value={resolvedTripId}
+                        options={tripOptions}
+                        onchange={handleTripChange}
+                    ></lightning-combobox>
+                    <c-quick-trip-expense-logger trip-id={resolvedTripId} onexpenselogged={refreshHome}></c-quick-trip-expense-logger>
+                </section>
+            </template>
+
+            <h2 class="section-title">Upcoming trips</h2>
+            <template lwc:if={hasTrips}>
+                <template for:each={trips} for:item="trip">
+                    <article key={trip.id} class="trip-card">
+                        <button class="trip-open" data-id={trip.id} onclick={openTrip}>
+                            <div class="trip-top">
+                                <div>
+                                    <p class="trip-name">{trip.name}</p>
+                                    <p class="trip-destination">{trip.destination}</p>
+                                </div>
+                                <span class={trip.statusClass}>{trip.status}</span>
+                            </div>
+                            <p class="countdown">{trip.countdown}</p>
+                            <p class="dates">{trip.dates}</p>
+                            <div class="bar" aria-hidden="true"><div class={trip.budgetClass} style={trip.budgetStyle}></div></div>
+                            <p class="meta">{trip.budgetLabel} · {trip.places} · {trip.shots}</p>
+                        </button>
+                    </article>
+                </template>
+            </template>
+            <template lwc:else>
+                <p class="empty">No upcoming trips. Create a trip to start planning.</p>
+            </template>
+        </template>
+    </div>
+</template>

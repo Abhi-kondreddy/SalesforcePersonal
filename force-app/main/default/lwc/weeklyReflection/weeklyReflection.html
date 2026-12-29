@@ -1,0 +1,24 @@
+<template>
+    <lightning-card title="Reflect on the week" icon-name="utility:edit_form">
+        <lightning-record-edit-form record-id={recordId} object-api-name="Weekly_Snapshot__c" onsuccess={handleSuccess}>
+            <lightning-messages></lightning-messages>
+            <lightning-layout multiple-rows class="slds-p-horizontal_small">
+                <lightning-layout-item size="12" small-device-size="4" padding="horizontal-small">
+                    <lightning-input-field field-name="Week_Rating__c"></lightning-input-field>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" padding="horizontal-small">
+                    <lightning-input-field field-name="Went_Well__c"></lightning-input-field>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" padding="horizontal-small">
+                    <lightning-input-field field-name="Needs_Work__c"></lightning-input-field>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" padding="horizontal-small">
+                    <lightning-input-field field-name="Next_Week_Focus__c"></lightning-input-field>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" padding="around-small">
+                    <lightning-button type="submit" variant="brand" label="Save reflection"></lightning-button>
+                </lightning-layout-item>
+            </lightning-layout>
+        </lightning-record-edit-form>
+    </lightning-card>
+</template>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Week_Rating_Range</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(Week_Rating__c)), OR(Week_Rating__c &lt; 1, Week_Rating__c &gt; 5))</errorConditionFormula>
+    <errorDisplayField>Week_Rating__c</errorDisplayField>
+    <errorMessage>Rate the week from 1 to 5.</errorMessage>
+</ValidationRule>

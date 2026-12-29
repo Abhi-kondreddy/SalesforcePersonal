@@ -1,0 +1,42 @@
+<template>
+    <section class="form">
+        <h2>{heading}</h2>
+        <lightning-input label="Title" value={name} required onchange={handleName}></lightning-input>
+        <lightning-textarea label="Description" value={description} onchange={handleDescription}></lightning-textarea>
+        <p class="label">Type</p>
+        <div class="chips">
+            <template for:each={typeButtons} for:item="option">
+                <button key={option.value} type="button" class={option.className} data-value={option.value} onclick={handleType}>{option.label}</button>
+            </template>
+        </div>
+        <template if:true={type}>
+            <p class="label">Subtype</p>
+            <div class="chips">
+                <template for:each={subTypeButtons} for:item="option">
+                    <button key={option.value} type="button" class={option.className} data-value={option.value} onclick={handleSubType}>{option.label}</button>
+                </template>
+            </div>
+        </template>
+        <p class="label">Priority level</p>
+        <div class="chips">
+            <template for:each={levelButtons} for:item="option">
+                <button key={option.value} type="button" class={option.className} data-value={option.value} onclick={handleLevel}>{option.label}</button>
+            </template>
+        </div>
+        <lightning-input type="date" label="Due date" value={dueDate} onchange={handleDueDate}></lightning-input>
+        <template if:true={isEdit}>
+            <lightning-combobox label="Status" value={status} options={statusOptions} onchange={handleStatus}></lightning-combobox>
+        </template>
+        <template if:false={isEdit}>
+            <lightning-input type="checkbox" label="Move to Priority now" checked={moveToPriority} onchange={handlePriorityToggle}></lightning-input>
+        </template>
+        <template if:true={isTravel}>
+            <lightning-input type="date" label="Priority start date" value={priorityStartDate} onchange={handleStartDate} field-level-help="The nightly job moves this to Priority on this date."></lightning-input>
+            <lightning-record-picker label="Trip" placeholder="Search trips" object-api-name="Trip__c" value={tripId} onchange={handleTrip}></lightning-record-picker>
+        </template>
+        <template if:true={errorMessage}>
+            <p class="error" role="alert">{errorMessage}</p>
+        </template>
+        <button type="button" class="save" onclick={handleSave} disabled={isSaving}>{saveLabel}</button>
+    </section>
+</template>

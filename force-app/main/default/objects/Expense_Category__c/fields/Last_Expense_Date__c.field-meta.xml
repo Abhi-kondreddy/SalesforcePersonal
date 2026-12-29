@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Expense_Date__c</fullName>
+    <description>Date of the most recent expense transaction recorded in this category.</description>
+    <inlineHelpText>Automatically shows the latest Expense Date among child expenses.</inlineHelpText>
+    <label>Last Expense Date</label>
+    <summarizedField>Expense__c.Expense_Date__c</summarizedField>
+    <summaryForeignKey>Expense__c.Expense_Category__c</summaryForeignKey>
+    <summaryOperation>max</summaryOperation>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

@@ -1,0 +1,26 @@
+<template>
+    <lightning-card title="Goal Progress" icon-name="standard:goals">
+        <template if:true={goal}>
+            <div class="card-body">
+                <div class="stat-row">
+                    <div>
+                        <span class="label">Start</span>
+                        <strong>{goal.Start_Weight__c} {unit}</strong>
+                    </div>
+                    <div>
+                        <span class="label">Current</span>
+                        <strong>{currentWeight} {unit}</strong>
+                    </div>
+                    <div>
+                        <span class="label">Target</span>
+                        <strong>{goal.Target_Weight__c} {unit}</strong>
+                    </div>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill" style={progressStyle}></div>
+                </div>
+                <p class="summary">{progressPercent}% achieved • {goal.Weight_Remaining__c} {unit} remaining ({goal.Goal_Status__c})<template if:true={goal.BMR__c}> • BMR {goal.BMR__c} kcal/day</template></p>
+            </div>
+        </template>
+    </lightning-card>
+</template>

@@ -1,0 +1,34 @@
+.card-body {
+    padding: 0 1rem 1rem;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.65rem;
+}
+
+.label {
+    display: block;
+    font-size: 0.72rem;
+    color: #666;
+}
+
+.bar-track {
+    height: 10px;
+    background: #ecebea;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: #2e844a;
+    border-radius: 999px;
+}
+
+.summary {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: #444;
+}

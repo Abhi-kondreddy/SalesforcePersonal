@@ -1,0 +1,62 @@
+<template>
+    <lightning-card title="Comments" icon-name="standard:feedback">
+        <lightning-button-group slot="actions">
+            <lightning-button label="Mark shown as read" onclick={handleMarkAllRead} disabled={markAllDisabled} class="mark-all"></lightning-button>
+            <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" onclick={load}></lightning-button-icon>
+        </lightning-button-group>
+        <div class="slds-p-horizontal_small">
+            <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">Reply on the platform. The next sync finds your reply and clears the comment.</p>
+            <lightning-layout multiple-rows vertical-align="end">
+                <lightning-layout-item size="12" medium-device-size="8" padding="around-small">
+                    <lightning-radio-group name="filter" label="Show" type="button" options={filterOptions} value={filter} onchange={handleFilter}></lightning-radio-group>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" medium-device-size="4" padding="around-small">
+                    <lightning-combobox label="Category" options={categoryOptions} value={category} onchange={handleCategory}></lightning-combobox>
+                </lightning-layout-item>
+            </lightning-layout>
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={hasComments}>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={comments} for:item="comment">
+                        <li key={comment.recordId} class="slds-item">
+                            <lightning-tile label={comment.author} actions={comment.actions} data-id={comment.recordId} ontileaction={handleTileAction}>
+                                <div class="slds-m-bottom_xx-small">
+                                    <template lwc:if={comment.isOwnerReply}>
+                                        <lightning-badge label="Yours" class="slds-m-right_xx-small"></lightning-badge>
+                                    </template>
+                                    <template lwc:if={comment.isUnread}>
+                                        <lightning-badge label="Unread" class="slds-badge_inverse slds-m-right_xx-small"></lightning-badge>
+                                    </template>
+                                    <template lwc:if={comment.category}>
+                                        <lightning-badge label={comment.category} class="slds-m-right_xx-small"></lightning-badge>
+                                    </template>
+                                    <template lwc:if={comment.isConverted}>
+                                        <lightning-badge label="Idea created" icon-name="utility:check" class="slds-m-right_xx-small"></lightning-badge>
+                                    </template>
+                                    <template lwc:if={comment.publishedTime}>
+                                        <lightning-relative-date-time value={comment.publishedTime} class="slds-text-body_small slds-text-color_weak"></lightning-relative-date-time>
+                                    </template>
+                                </div>
+                                <template lwc:if={comment.isReply}>
+                                    <p class="slds-text-body_small slds-text-color_weak slds-truncate">Replying to: {comment.parentText}</p>
+                                </template>
+                                <lightning-formatted-text value={comment.text} linkify></lightning-formatted-text>
+                                <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">On {comment.postTitle} · {comment.likeCount} likes</p>
+                            </lightning-tile>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:elseif={isReady}>
+                <p class="slds-text-color_weak slds-p-vertical_small">{emptyLabel}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

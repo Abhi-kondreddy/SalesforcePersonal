@@ -1,0 +1,31 @@
+<template>
+    <div class="shell">
+        <c-trip-quick-create record-id={recordId} mode="shot" oncreated={refresh}></c-trip-quick-create>
+        <template lwc:if={errorMessage}><p class="error" role="alert">{errorMessage}</p></template>
+        <template lwc:elseif={hasShots}>
+            <p class="progress">{doneLabel}</p>
+            <template for:each={groups} for:item="group">
+                <section key={group.label}>
+                    <h2>{group.label}</h2>
+                    <template for:each={group.rows} for:item="shot">
+                        <article key={shot.Id} class="card">
+                            <h3>{shot.Name}</h3>
+                            <p class="meta">{shot.meta}</p>
+                            <p class="meta" lwc:if={shot.Hook__c}>{shot.Hook__c}</p>
+                            <p class="meta" lwc:if={shot.Best_Time_To_Shoot__c}>Best time: {shot.Best_Time_To_Shoot__c}</p>
+                            <lightning-combobox
+                                label="Status"
+                                data-id={shot.Id}
+                                value={shot.Status__c}
+                                options={statusOptions}
+                                onchange={handleStatus}
+                            ></lightning-combobox>
+                            <a lwc:if={shot.hasPost} href={shot.Posted_Url__c} target="_blank" rel="noopener">Posted link</a>
+                        </article>
+                    </template>
+                </section>
+            </template>
+        </template>
+        <p lwc:else class="muted">No shots planned yet.</p>
+    </div>
+</template>

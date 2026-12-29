@@ -1,0 +1,54 @@
+<template>
+    <div class="shell">
+        <template lwc:if={errorMessage}><p class="error" role="alert">{errorMessage}</p></template>
+        <template lwc:elseif={summary}>
+            <div class="actions">
+                <lightning-button label="Add category" onclick={toggleForm}></lightning-button>
+            </div>
+            <template lwc:if={showForm}>
+                <div class="form">
+                    <lightning-input label="Category name" value={newTypeName} onchange={handleNewType}></lightning-input>
+                    <lightning-input type="number" label="Category budget" value={budgetAmount} min="0" step="0.01" onchange={handleBudget}></lightning-input>
+                    <lightning-button label="Save category" onclick={saveType} disabled={saving}></lightning-button>
+                </div>
+            </template>
+            <section class="totals">
+                <div>
+                    <p class="label">Trip budget</p>
+                    <lightning-formatted-number value={summary.totalBudget} format-style="currency" currency-code={currencyCode}></lightning-formatted-number>
+                </div>
+                <div>
+                    <p class="label">Spent</p>
+                    <lightning-formatted-number value={summary.totalSpent} format-style="currency" currency-code={currencyCode}></lightning-formatted-number>
+                </div>
+                <div>
+                    <p class="label">Left</p>
+                    <lightning-formatted-number value={summary.budgetRemaining} format-style="currency" currency-code={currencyCode}></lightning-formatted-number>
+                </div>
+            </section>
+            <p class="used">{usedLabel}</p>
+            <template lwc:if={hasCategories}>
+                <template for:each={rows} for:item="row">
+                    <article key={row.spendType} class="card">
+                        <h2>{row.spendType}</h2>
+                        <p>Budget <lightning-formatted-number value={row.budget} format-style="currency" currency-code={currencyCode}></lightning-formatted-number></p>
+                        <p>Spent <lightning-formatted-number value={row.spent} format-style="currency" currency-code={currencyCode}></lightning-formatted-number></p>
+                        <p>Remaining <lightning-formatted-number value={row.remaining} format-style="currency" currency-code={currencyCode}></lightning-formatted-number></p>
+                    </article>
+                </template>
+            </template>
+            <p lwc:else class="muted">Add a category to track a budget for this trip.</p>
+            <h2 class="section-title">Expenses</h2>
+            <template lwc:if={hasExpenses}>
+                <template for:each={expenses} for:item="expense">
+                    <article key={expense.id} class="card">
+                        <h2>{expense.category}</h2>
+                        <p>{expense.date} <template lwc:if={expense.merchant}>· {expense.merchant}</template></p>
+                        <p><lightning-formatted-number value={expense.amount} format-style="currency" currency-code={currencyCode}></lightning-formatted-number></p>
+                    </article>
+                </template>
+            </template>
+            <p lwc:else class="muted">No expenses for this trip yet.</p>
+        </template>
+    </div>
+</template>

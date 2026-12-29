@@ -1,0 +1,64 @@
+<template>
+    <div class="shell">
+        <template lwc:if={errorMessage}>
+            <p class="error" role="alert">{errorMessage}</p>
+        </template>
+        <template lwc:else>
+            <c-trip-quick-create
+                record-id={recordId}
+                mode="any"
+                day-options={dayOptions}
+                oncreated={refresh}
+            ></c-trip-quick-create>
+            <section class="tray" aria-label="Unscheduled">
+                <h2>Unscheduled</h2>
+                <template lwc:if={hasUnscheduled}>
+                    <template for:each={unscheduled} for:item="item">
+                        <div key={item.id} class="row">
+                            <div>
+                                <p class="name">{item.name}</p>
+                                <p class="kind">{item.kind}</p>
+                            </div>
+                            <lightning-combobox
+                                label="Day"
+                                variant="label-hidden"
+                                data-id={item.id}
+                                data-object={item.objectApiName}
+                                value={item.dayId}
+                                options={dayOptions}
+                                onchange={handleAssign}
+                            ></lightning-combobox>
+                        </div>
+                    </template>
+                </template>
+                <p lwc:else class="muted">Everything scheduled is on a day.</p>
+            </section>
+            <template for:each={days} for:item="day">
+                <section key={day.id} class="day">
+                    <h2>{day.name}</h2>
+                    <p class="muted">{day.date}</p>
+                    <template lwc:if={day.items.length}>
+                        <template for:each={day.items} for:item="item">
+                            <div key={item.id} class="row">
+                                <div>
+                                    <p class="name">{item.name}</p>
+                                    <p class="kind">{item.kind}</p>
+                                </div>
+                                <lightning-combobox
+                                    label="Day"
+                                    variant="label-hidden"
+                                    data-id={item.id}
+                                    data-object={item.objectApiName}
+                                    value={item.dayId}
+                                    options={dayOptions}
+                                    onchange={handleAssign}
+                                ></lightning-combobox>
+                            </div>
+                        </template>
+                    </template>
+                    <p lwc:else class="muted">Nothing on this day yet.</p>
+                </section>
+            </template>
+        </template>
+    </div>
+</template>

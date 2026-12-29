@@ -1,0 +1,19 @@
+<template>
+    <lightning-card title={cardTitle} icon-name={iconName}>
+        <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" slot="actions" onclick={load}></lightning-button-icon>
+        <div class="slds-p-horizontal_small">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+            </template>
+            <template lwc:if={hasPosts}>
+                <lightning-datatable key-field="recordId" data={posts} columns={columns} hide-checkbox-column></lightning-datatable>
+            </template>
+            <template lwc:elseif={isReady}>
+                <p class="slds-text-color_weak">{emptyMessage}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

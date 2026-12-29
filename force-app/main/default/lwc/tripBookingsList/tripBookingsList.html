@@ -1,0 +1,29 @@
+<template>
+    <div class="shell">
+        <c-trip-quick-create record-id={recordId} mode="booking" oncreated={refresh}></c-trip-quick-create>
+        <template lwc:if={errorMessage}><p class="error" role="alert">{errorMessage}</p></template>
+        <template lwc:elseif={hasBookings}>
+            <template for:each={bookings} for:item="booking">
+                <article key={booking.Id} class="card">
+                    <div class="top">
+                        <div>
+                            <p class="type">{booking.Booking_Type__c}</p>
+                            <h2>{booking.Name}</h2>
+                        </div>
+                        <lightning-formatted-number
+                            value={booking.Cost__c}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </div>
+                    <p class="meta">{booking.when}</p>
+                    <p class="meta" lwc:if={booking.route}>{booking.route}</p>
+                    <p class="meta" lwc:if={booking.Confirmation_Number__c}>Confirmation {booking.Confirmation_Number__c}</p>
+                    <p class="warn" lwc:if={booking.warn}>{booking.warnLabel}</p>
+                    <a lwc:if={booking.hasLink} href={booking.Booking_Link__c} target="_blank" rel="noopener">Open booking</a>
+                </article>
+            </template>
+        </template>
+        <p lwc:else class="muted">No bookings yet.</p>
+    </div>
+</template>

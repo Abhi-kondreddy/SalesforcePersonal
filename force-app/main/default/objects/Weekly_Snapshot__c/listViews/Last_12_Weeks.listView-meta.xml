@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_12_Weeks</fullName>
+    <columns>NAME</columns>
+    <columns>Overall_Score__c</columns>
+    <columns>Expense_Score__c</columns>
+    <columns>Fitness_Score__c</columns>
+    <columns>Content_Score__c</columns>
+    <columns>ToDo_Score__c</columns>
+    <columns>Total_Spent__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Week_Start__c</field>
+        <operation>equals</operation>
+        <value>LAST_N_WEEKS:12</value>
+    </filters>
+    <label>Last 12 Weeks</label>
+</ListView>

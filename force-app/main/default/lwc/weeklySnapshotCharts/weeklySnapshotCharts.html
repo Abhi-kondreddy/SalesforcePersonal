@@ -1,0 +1,518 @@
+<template>
+    <div class="shell">
+        <template lwc:if={isLoading}>
+            <lightning-spinner alternative-text="Loading weekly snapshot" size="small"></lightning-spinner>
+        </template>
+
+        <template lwc:if={errorMessage}>
+            <p class="error" role="alert">{errorMessage}</p>
+        </template>
+
+        <template lwc:if={hasView}>
+            <!-- Header and scores -->
+            <section class="hero">
+                <div class="hero-top">
+                    <div>
+                        <p class="eyebrow">Weekly snapshot</p>
+                        <h2 class="hero-title">{rangeLabel}</h2>
+                        <p class="hero-sub">Calculated {lastCalculatedLabel}</p>
+                    </div>
+                    <lightning-button
+                        label="Recalculate"
+                        icon-name="utility:refresh"
+                        onclick={handleRecalculate}
+                        disabled={isRecalculating}
+                    ></lightning-button>
+                </div>
+                <div class="rings">
+                    <template for:each={rings} for:item="item">
+                        <div key={item.key} class={item.wrapClass} title={item.title}>
+                            <svg viewBox="0 0 80 80" class="ring-svg" aria-hidden="true">
+                                <circle class="ring-track" cx="40" cy="40" r="34"></circle>
+                                <circle
+                                    class={item.arcClass}
+                                    cx="40"
+                                    cy="40"
+                                    r="34"
+                                    stroke-dasharray={item.dash}
+                                    transform="rotate(-90 40 40)"
+                                ></circle>
+                                <text x="40" y="47" text-anchor="middle" class="ring-text">{item.text}</text>
+                            </svg>
+                            <span class="ring-label">{item.label}</span>
+                        </div>
+                    </template>
+                </div>
+            </section>
+
+            <!-- KPI strip -->
+            <div class="kpi-strip">
+                <template for:each={kpis} for:item="item">
+                    <div key={item.key} class="kpi">
+                        <span class="kpi-label">{item.label}</span>
+                        <span class="kpi-value">{item.valueText}</span>
+                        <span class={item.deltaClass}>{item.deltaText}</span>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Expenses -->
+            <section class="panel" aria-label="Expenses">
+                <div class="panel-head">
+                    <h3 class="panel-title">Expenses</h3>
+                    <span class="panel-meta">{budgetCaption}</span>
+                </div>
+                <template lwc:if={hasExpenses}>
+                    <div class="facts">
+                        <template for:each={spendFacts} for:item="fact">
+                            <div key={fact.key} class="fact">
+                                <span class="fact-value">{fact.value}</span>
+                                <span class="fact-label">{fact.label}</span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <h4 class="chart-title">Spend by day</h4>
+                    <div class="col-chart">
+                        <div class="plot">
+                            <template lwc:if={spendChart.hasTarget}>
+                                <div class="target-line" style={spendChart.targetStyle}>
+                                    <span class="target-label">Daily budget</span>
+                                </div>
+                            </template>
+                            <template for:each={spendChart.bars} for:item="bar">
+                                <div key={bar.key} class="col" title={bar.tooltip}>
+                                    <div class="col-bar" style={bar.style}></div>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="axis">
+                            <template for:each={spendChart.bars} for:item="bar">
+                                <span key={bar.key} class="axis-label">{bar.label}</span>
+                            </template>
+                        </div>
+                    </div>
+
+                    <h4 class="chart-title">By category</h4>
+                    <div class="stack-bar">
+                        <template for:each={categorySegments} for:item="seg">
+                            <span key={seg.key} class="stack-seg" style={seg.segmentStyle} title={seg.title}></span>
+                        </template>
+                    </div>
+                    <ul class="legend">
+                        <template for:each={categorySegments} for:item="seg">
+                            <li key={seg.key} class="legend-row">
+                                <span class="legend-dot" style={seg.dotStyle}></span>
+                                <span class="legend-label">{seg.label}</span>
+                                <span class="legend-value">{seg.amount} · {seg.share}</span>
+                            </li>
+                        </template>
+                    </ul>
+
+                    <template lwc:if={hasPayments}>
+                        <h4 class="chart-title">By payment method</h4>
+                        <div class="bar-list">
+                            <template for:each={paymentRows} for:item="row">
+                                <div key={row.key} class="bar-row">
+                                    <div class="bar-row-top">
+                                        <span>{row.label}</span>
+                                        <span class="bar-value">{row.value}</span>
+                                    </div>
+                                    <div class="bar-track"><div class="bar-fill" style={row.style}></div></div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <p class="empty">No expenses logged this week.</p>
+                </template>
+            </section>
+
+            <!-- Income and bills -->
+            <section class="panel" aria-label="Income and bills">
+                <div class="panel-head">
+                    <h3 class="panel-title">Income &amp; Bills</h3>
+                    <span class="panel-meta">{savingsCaption}</span>
+                </div>
+                <template lwc:if={hasMoneyFlow}>
+                    <lightning-layout multiple-rows>
+                        <template for:each={moneyFacts} for:item="fact">
+                            <lightning-layout-item key={fact.key} size="6" medium-device-size="4" padding="around-x-small">
+                                <p class={fact.valueClass}>{fact.value}</p>
+                                <p class="slds-text-body_small slds-text-color_weak">{fact.label}</p>
+                            </lightning-layout-item>
+                        </template>
+                    </lightning-layout>
+
+                    <template lwc:if={hasIncomeAccounts}>
+                        <h4 class="chart-title">Income by account</h4>
+                        <template for:each={incomeAccountRows} for:item="row">
+                            <div key={row.key} class="slds-m-bottom_x-small">
+                                <lightning-layout horizontal-align="spread" class="slds-text-body_small">
+                                    <lightning-layout-item>{row.label}</lightning-layout-item>
+                                    <lightning-layout-item>{row.value}</lightning-layout-item>
+                                </lightning-layout>
+                                <lightning-progress-bar value={row.percent} size="small" variant="circular"></lightning-progress-bar>
+                            </div>
+                        </template>
+                    </template>
+
+                    <template lwc:if={hasSpendAccounts}>
+                        <h4 class="chart-title">Spending by account</h4>
+                        <template for:each={spendAccountRows} for:item="row">
+                            <div key={row.key} class="slds-m-bottom_x-small">
+                                <lightning-layout horizontal-align="spread" class="slds-text-body_small">
+                                    <lightning-layout-item>{row.label}</lightning-layout-item>
+                                    <lightning-layout-item>{row.value}</lightning-layout-item>
+                                </lightning-layout>
+                                <lightning-progress-bar value={row.percent} size="small" variant="circular"></lightning-progress-bar>
+                            </div>
+                        </template>
+                    </template>
+
+                    <template lwc:if={hasUpcomingBills}>
+                        <h4 class="chart-title">Bills due next week</h4>
+                        <template for:each={upcomingBills} for:item="bill">
+                            <lightning-layout key={bill.key} horizontal-align="spread" vertical-align="center" class="slds-p-vertical_xx-small slds-border_bottom">
+                                <lightning-layout-item>
+                                    <p class="slds-text-body_regular">{bill.name}</p>
+                                    <p class="slds-text-body_small slds-text-color_weak">{bill.due}</p>
+                                </lightning-layout-item>
+                                <lightning-layout-item class="slds-text-body_regular">{bill.amount}</lightning-layout-item>
+                            </lightning-layout>
+                        </template>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <p class="empty">No income or bill activity this week.</p>
+                </template>
+            </section>
+
+            <!-- Fitness -->
+            <section class="panel" aria-label="Fitness">
+                <div class="panel-head">
+                    <h3 class="panel-title">Fitness</h3>
+                    <span class="panel-meta">{daysOnTargetLabel}</span>
+                </div>
+                <template lwc:if={hasFitness}>
+                    <template lwc:if={hasFitnessGoal}>
+                        <div class="dots" aria-label="Days on target">
+                            <template for:each={targetDots} for:item="dot">
+                                <div key={dot.key} class="dot-col" title={dot.title}>
+                                    <span class={dot.className}></span>
+                                    <span class="axis-label">{dot.label}</span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+
+                    <div class="chart-pair">
+                        <div>
+                            <h4 class="chart-title">Calories</h4>
+                            <div class="col-chart">
+                                <div class="plot">
+                                    <template lwc:if={caloriesChart.hasTarget}>
+                                        <div class="target-line" style={caloriesChart.targetStyle}>
+                                            <span class="target-label">{caloriesChart.targetLabel}</span>
+                                        </div>
+                                    </template>
+                                    <template for:each={caloriesChart.bars} for:item="bar">
+                                        <div key={bar.key} class="col" title={bar.tooltip}>
+                                            <div class="col-bar" style={bar.style}></div>
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="axis">
+                                    <template for:each={caloriesChart.bars} for:item="bar">
+                                        <span key={bar.key} class="axis-label">{bar.label}</span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="chart-title">Protein</h4>
+                            <div class="col-chart">
+                                <div class="plot">
+                                    <template lwc:if={proteinChart.hasTarget}>
+                                        <div class="target-line" style={proteinChart.targetStyle}>
+                                            <span class="target-label">{proteinChart.targetLabel}</span>
+                                        </div>
+                                    </template>
+                                    <template for:each={proteinChart.bars} for:item="bar">
+                                        <div key={bar.key} class="col" title={bar.tooltip}>
+                                            <div class="col-bar" style={bar.style}></div>
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="axis">
+                                    <template for:each={proteinChart.bars} for:item="bar">
+                                        <span key={bar.key} class="axis-label">{bar.label}</span>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-pair">
+                        <div>
+                            <h4 class="chart-title">Cardio and workout minutes</h4>
+                            <div class="col-chart">
+                                <div class="plot">
+                                    <template for:each={activityChart} for:item="day">
+                                        <div key={day.key} class="col col_pair" title={day.tooltip}>
+                                            <div class="col-bar" style={day.cardioStyle}></div>
+                                            <div class="col-bar" style={day.workoutStyle}></div>
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="axis">
+                                    <template for:each={activityChart} for:item="day">
+                                        <span key={day.key} class="axis-label">{day.label}</span>
+                                    </template>
+                                </div>
+                            </div>
+                            <ul class="legend legend_inline">
+                                <template for:each={activityLegend} for:item="item">
+                                    <li key={item.key} class="legend-row">
+                                        <span class="legend-dot" style={item.style}></span>
+                                        <span class="legend-label">{item.label}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="chart-title">Weight</h4>
+                            <template lwc:if={hasWeight}>
+                                <div class="line-wrap">
+                                    <svg viewBox="0 0 300 110" class="line-svg" role="img" aria-label="Weight across the week">
+                                        <polyline class="line-path line-path_weight" points={weightLine.points}></polyline>
+                                        <template for:each={weightLine.dots} for:item="dot">
+                                            <circle key={dot.key} class="line-dot line-dot_weight" cx={dot.cx} cy={dot.cy} r="4">
+                                                <title>{dot.title}</title>
+                                            </circle>
+                                        </template>
+                                    </svg>
+                                    <div class="axis">
+                                        <template for:each={weightLine.labels} for:item="lbl">
+                                            <span key={lbl.key} class="axis-label">{lbl.label}</span>
+                                        </template>
+                                    </div>
+                                </div>
+                                <p class="caption">{weightCaption}</p>
+                            </template>
+                            <template lwc:else>
+                                <p class="empty">No weigh-ins this week.</p>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <p class="empty">No food, workouts, or weigh-ins logged this week.</p>
+                </template>
+            </section>
+
+            <!-- Content -->
+            <section class="panel" aria-label="Content">
+                <div class="panel-head">
+                    <h3 class="panel-title">Content</h3>
+                    <span class="panel-meta">{postingProgress.label}</span>
+                </div>
+                <template lwc:if={hasContent}>
+                    <div class="progress-track"><div class="progress-fill progress-fill_content" style={postingProgress.style}></div></div>
+                    <div class="facts">
+                        <template for:each={contentFacts} for:item="fact">
+                            <div key={fact.key} class="fact">
+                                <span class="fact-value">{fact.value}</span>
+                                <span class="fact-label">{fact.label}</span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="chart-pair">
+                        <div>
+                            <h4 class="chart-title">Views gained by day</h4>
+                            <template lwc:if={hasViews}>
+                                <div class="line-wrap">
+                                    <svg viewBox="0 0 300 110" class="line-svg" role="img" aria-label="Views gained across the week">
+                                        <polyline class="line-path line-path_views" points={viewsLine.points}></polyline>
+                                        <template for:each={viewsLine.dots} for:item="dot">
+                                            <circle key={dot.key} class="line-dot line-dot_views" cx={dot.cx} cy={dot.cy} r="4">
+                                                <title>{dot.title}</title>
+                                            </circle>
+                                        </template>
+                                    </svg>
+                                    <div class="axis">
+                                        <template for:each={viewsLine.labels} for:item="lbl">
+                                            <span key={lbl.key} class="axis-label">{lbl.label}</span>
+                                        </template>
+                                    </div>
+                                </div>
+                                <p class="caption">Low {viewsLine.minLabel} · High {viewsLine.maxLabel}</p>
+                            </template>
+                            <template lwc:else>
+                                <p class="empty">No account snapshots this week.</p>
+                            </template>
+                        </div>
+                        <div>
+                            <h4 class="chart-title">Posts by platform</h4>
+                            <template lwc:if={hasPlatforms}>
+                                <div class="bar-list">
+                                    <template for:each={platformRows} for:item="row">
+                                        <div key={row.key} class="bar-row">
+                                            <div class="bar-row-top">
+                                                <span>{row.label}</span>
+                                                <span class="bar-value">{row.value}</span>
+                                            </div>
+                                            <div class="bar-track"><div class="bar-fill" style={row.style}></div></div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <p class="empty">Nothing posted this week.</p>
+                            </template>
+                        </div>
+                    </div>
+
+                    <template lwc:if={hasPosts}>
+                        <h4 class="chart-title">Top posts</h4>
+                        <ul class="post-list">
+                            <template for:each={topPosts} for:item="post">
+                                <li key={post.key} class="post-row">
+                                    <div class="post-main">
+                                        <template lwc:if={post.url}>
+                                            <a href={post.url} target="_blank" rel="noopener" class="post-title">{post.title}</a>
+                                        </template>
+                                        <template lwc:else>
+                                            <span class="post-title">{post.title}</span>
+                                        </template>
+                                        <span class="post-meta">{post.meta}</span>
+                                    </div>
+                                    <span class="post-views">{post.views}</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                </template>
+                <template lwc:else>
+                    <p class="empty">No content activity this week.</p>
+                </template>
+            </section>
+
+            <!-- To-dos -->
+            <section class="panel" aria-label="To-dos">
+                <div class="panel-head">
+                    <h3 class="panel-title">To-Dos</h3>
+                </div>
+                <template lwc:if={hasTodos}>
+                    <div class="facts">
+                        <template for:each={todoFacts} for:item="fact">
+                            <div key={fact.key} class="fact">
+                                <span class="fact-value">{fact.value}</span>
+                                <span class="fact-label">{fact.label}</span>
+                            </div>
+                        </template>
+                    </div>
+
+                    <div class="chart-pair">
+                        <div>
+                            <h4 class="chart-title">Completed vs abandoned</h4>
+                            <div class="col-chart">
+                                <div class="plot">
+                                    <template for:each={todoChart} for:item="day">
+                                        <div key={day.key} class="col col_stack" title={day.tooltip}>
+                                            <div class="col-bar" style={day.doneStyle}></div>
+                                            <div class="col-bar" style={day.missedStyle}></div>
+                                        </div>
+                                    </template>
+                                </div>
+                                <div class="axis">
+                                    <template for:each={todoChart} for:item="day">
+                                        <span key={day.key} class="axis-label">{day.label}</span>
+                                    </template>
+                                </div>
+                            </div>
+                            <ul class="legend legend_inline">
+                                <template for:each={todoLegend} for:item="item">
+                                    <li key={item.key} class="legend-row">
+                                        <span class="legend-dot" style={item.style}></span>
+                                        <span class="legend-label">{item.label}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="chart-title">Completed by type</h4>
+                            <template lwc:if={hasTodoTypes}>
+                                <div class="bar-list">
+                                    <template for:each={todoTypeRows} for:item="row">
+                                        <div key={row.key} class="bar-row">
+                                            <div class="bar-row-top">
+                                                <span>{row.label}</span>
+                                                <span class="bar-value">{row.value}</span>
+                                            </div>
+                                            <div class="bar-track"><div class="bar-fill" style={row.style}></div></div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <p class="empty">Nothing completed this week.</p>
+                            </template>
+                            <template lwc:if={recurringProgress.has}>
+                                <h4 class="chart-title">Recurring</h4>
+                                <div class="progress-track"><div class="progress-fill" style={recurringProgress.style}></div></div>
+                                <p class="caption">{recurringProgress.label}</p>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <p class="empty">No to-do activity this week.</p>
+                </template>
+            </section>
+
+            <!-- Travel -->
+            <template lwc:if={hasTravel}>
+                <section class="panel" aria-label="Travel">
+                    <div class="panel-head">
+                        <h3 class="panel-title">Travel</h3>
+                    </div>
+                    <div class="facts">
+                        <template for:each={travelFacts} for:item="fact">
+                            <div key={fact.key} class="fact">
+                                <span class="fact-value">{fact.value}</span>
+                                <span class="fact-label">{fact.label}</span>
+                            </div>
+                        </template>
+                    </div>
+                    <template lwc:if={hasTripSpend}>
+                        <h4 class="chart-title">Spend by trip</h4>
+                        <div class="bar-list">
+                            <template for:each={tripRows} for:item="row">
+                                <div key={row.key} class="bar-row">
+                                    <div class="bar-row-top">
+                                        <span>{row.label}</span>
+                                        <span class="bar-value">{row.value}</span>
+                                    </div>
+                                    <div class="bar-track"><div class="bar-fill" style={row.style}></div></div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:if={nextTrip}>
+                        <div class="trip-card">
+                            <lightning-icon icon-name="utility:world" size="small" alternative-text="Next trip"></lightning-icon>
+                            <div>
+                                <p class="trip-title">Next: {nextTrip.destination}</p>
+                                <p class="trip-meta">{nextTrip.countdown}</p>
+                                <p class="trip-meta">{nextTrip.dates}</p>
+                            </div>
+                        </div>
+                    </template>
+                </section>
+            </template>
+        </template>
+    </div>
+</template>

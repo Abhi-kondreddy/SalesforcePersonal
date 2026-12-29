@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cancellation_Deadline__c</fullName>
+    <description>Last date to cancel without the stated penalty.</description>
+    <inlineHelpText>The trip UI warns you when this date is near.</inlineHelpText>
+    <label>Cancellation Deadline</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Date</type>
+</CustomField>

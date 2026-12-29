@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Log follower and post stats by hand.</description>
+    <flexiPage>Quick_Social_Log</flexiPage>
+    <label>Log Social</label>
+    <motif>Custom83: Pencil</motif>
+</CustomTab>

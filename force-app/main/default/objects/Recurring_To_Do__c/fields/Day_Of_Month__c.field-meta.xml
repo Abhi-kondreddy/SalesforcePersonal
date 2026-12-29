@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Day_Of_Month__c</fullName>
+    <description>Day a monthly rule runs on. Days past the end of a short month fall on its last day. Defaults to the Start Date day.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Monthly only, 1 to 31. Use 31 for the last day of every month. Leave blank to use the day of the Start Date.</inlineHelpText>
+    <label>Day of Month</label>
+    <precision>2</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

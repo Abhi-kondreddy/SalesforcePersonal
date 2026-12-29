@@ -1,0 +1,61 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:video">
+        <lightning-button-group slot="actions">
+            <lightning-button label={closedLabel} onclick={toggleClosed}></lightning-button>
+            <lightning-button variant="brand" label="New idea" icon-name="utility:add" onclick={toggleQuickAdd} class="new-idea"></lightning-button>
+        </lightning-button-group>
+
+        <div class="slds-p-horizontal_small">
+            <template lwc:if={showQuickAdd}>
+                <div class="slds-box slds-m-bottom_small">
+                    <c-content-idea-quick-add onsaved={handleIdeaSaved}></c-content-idea-quick-add>
+                </div>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</div>
+            </template>
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+
+            <lightning-tabset active-tab-value={selectedStage} variant="scoped">
+                <template for:each={columns} for:item="column">
+                    <lightning-tab key={column.value} label={column.tabLabel} value={column.value} onactive={handleSelectStage}>
+                        <template lwc:if={column.isEmpty}>
+                            <p class="slds-text-color_weak slds-p-around_small">Nothing in {column.label}.</p>
+                        </template>
+                        <ul class="slds-has-dividers_bottom-space">
+                            <template for:each={column.ideas} for:item="idea">
+                                <li key={idea.recordId} class="slds-item">
+                                    <lightning-tile
+                                        label={idea.name}
+                                        href={idea.url}
+                                        actions={idea.actions}
+                                        data-id={idea.recordId}
+                                        ontileaction={handleTileAction}
+                                    >
+                                        <div class="slds-m-top_xx-small">
+                                            <template lwc:if={idea.isPriority}>
+                                                <lightning-badge label="Priority" icon-name="utility:priority" class="slds-badge_inverse slds-m-right_xx-small"></lightning-badge>
+                                            </template>
+                                            <template lwc:if={idea.format}>
+                                                <lightning-badge label={idea.format} class="slds-m-right_xx-small"></lightning-badge>
+                                            </template>
+                                            <lightning-badge label={idea.daysLabel}></lightning-badge>
+                                        </div>
+                                        <template lwc:if={idea.hasTasks}>
+                                            <div class="slds-m-top_x-small">
+                                                <p class="slds-text-body_small slds-text-color_weak">{idea.taskLabel}</p>
+                                                <lightning-progress-bar value={idea.taskPercent} size="small" variant="circular"></lightning-progress-bar>
+                                            </div>
+                                        </template>
+                                    </lightning-tile>
+                                </li>
+                            </template>
+                        </ul>
+                    </lightning-tab>
+                </template>
+            </lightning-tabset>
+        </div>
+    </lightning-card>
+</template>

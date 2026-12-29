@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Priority_Ideas</fullName>
+    <columns>NAME</columns>
+    <columns>Stage__c</columns>
+    <columns>Format__c</columns>
+    <columns>Is_Priority__c</columns>
+    <columns>Target_Publish_Date__c</columns>
+    <columns>Open_Tasks__c</columns>
+    <columns>Posted_Count__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Is_Priority__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <label>Priority Ideas</label>
+</ListView>
