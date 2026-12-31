@@ -278,6 +278,16 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
+                <fieldItem>Record.Planned_Days__c</fieldItem>
+                <identifier>RecordPlannedDaysDetail</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
                 <fieldItem>Record.Status__c</fieldItem>
                 <identifier>RecordStatusDetail</identifier>
             </fieldInstance>
@@ -334,6 +344,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Days_Until_Start__c</fieldItem>
                 <identifier>RecordCountdownDetail</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Trip_Type__c</fieldItem>
+                <identifier>RecordTripTypeDetail</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
