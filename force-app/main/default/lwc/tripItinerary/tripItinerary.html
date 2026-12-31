@@ -4,6 +4,60 @@
             <p class="error" role="alert">{errorMessage}</p>
         </template>
         <template lwc:else>
+            <section lwc:if={trip} class="dates-bar" aria-label="Trip dates">
+                <div class="dates-top">
+                    <div>
+                        <p class="eyebrow">Dates</p>
+                        <p class="name">
+                            {datesSummary}
+                            <lightning-badge lwc:if={trip.Trip_Type__c} label={trip.Trip_Type__c} class="slds-m-left_x-small"></lightning-badge>
+                        </p>
+                    </div>
+                    <lightning-button
+                        lwc:if={hasDates}
+                        label={datesButtonLabel}
+                        onclick={openDates}
+                    ></lightning-button>
+                    <lightning-button
+                        lwc:else
+                        variant="brand"
+                        label={datesButtonLabel}
+                        onclick={openDates}
+                    ></lightning-button>
+                </div>
+                <template lwc:if={editingDates}>
+                    <lightning-layout multiple-rows class="slds-m-top_small">
+                        <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+                            <lightning-input
+                                type="date"
+                                label="Start date"
+                                value={startDate}
+                                onchange={handleStartDate}
+                                required
+                            ></lightning-input>
+                        </lightning-layout-item>
+                        <lightning-layout-item size="12" small-device-size="6" padding="horizontal-small">
+                            <lightning-input
+                                type="date"
+                                label="End date"
+                                value={endDate}
+                                min={startDate}
+                                onchange={handleEndDate}
+                                field-level-help={datesHelp}
+                            ></lightning-input>
+                        </lightning-layout-item>
+                    </lightning-layout>
+                    <div class="slds-m-top_small slds-text-align_right">
+                        <lightning-button label="Cancel" onclick={cancelDates} class="slds-m-right_x-small"></lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label="Save dates"
+                            onclick={saveDates}
+                            disabled={savingDates}
+                        ></lightning-button>
+                    </div>
+                </template>
+            </section>
             <c-trip-quick-create
                 record-id={recordId}
                 mode="any"
@@ -35,8 +89,11 @@
             </section>
             <template for:each={days} for:item="day">
                 <section key={day.id} class="day">
-                    <h2>{day.name}</h2>
-                    <p class="muted">{day.date}</p>
+                    <div class="day-head">
+                        <h2>{day.name}</h2>
+                        <lightning-badge lwc:if={day.undated} label="Date TBD"></lightning-badge>
+                    </div>
+                    <p lwc:if={day.date} class="muted">{day.date}</p>
                     <template lwc:if={day.items.length}>
                         <template for:each={day.items} for:item="item">
                             <div key={item.id} class="row">

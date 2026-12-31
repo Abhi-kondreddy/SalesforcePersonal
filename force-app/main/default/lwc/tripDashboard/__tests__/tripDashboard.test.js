@@ -89,4 +89,29 @@ describe('c-trip-dashboard', () => {
         expect(text).toContain('Torii walk');
         expect(text).toContain('1 / 4 packed');
     });
+
+    it('shows a trip that is still being planned without dates', async () => {
+        const element = createElement('c-trip-dashboard', { is: TripDashboard });
+        document.body.appendChild(element);
+        getHome.emit({
+            upcomingTrips: [
+                {
+                    Id: 'a002',
+                    Name: 'Ladakh',
+                    Destination__c: 'Leh',
+                    Status__c: 'Idea',
+                    Planned_Days__c: 6,
+                    Duration_Days__c: 6,
+                    Trip_Type__c: 'Longer Trip'
+                }
+            ]
+        });
+        await Promise.resolve();
+        const text = element.shadowRoot.textContent;
+        expect(text).toContain('Dates TBD');
+        expect(text).toContain('6 days planned');
+        const badge = element.shadowRoot.querySelector('lightning-badge');
+        expect(badge.label).toBe('Longer Trip');
+        expect(element.shadowRoot.querySelector('.today-card')).toBeNull();
+    });
 });

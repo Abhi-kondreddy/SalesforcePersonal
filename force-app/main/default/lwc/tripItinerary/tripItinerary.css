@@ -2,6 +2,7 @@
     max-width: 760px;
 }
 
+.dates-bar,
 .tray,
 .day {
     background: #ffffff;
@@ -23,6 +24,23 @@ h2 {
     align-items: center;
     padding: 0.55rem 0;
     border-top: 1px solid #f0f0f0;
+}
+
+.dates-top,
+.day-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.eyebrow {
+    margin: 0;
+    color: #5c5c5c;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .name {

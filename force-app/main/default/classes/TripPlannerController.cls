@@ -88,6 +88,8 @@ public with sharing class TripPlannerController {
      */
     public class ItineraryDTO {
         @AuraEnabled
+        public Trip__c trip;
+        @AuraEnabled
         public List<DayPlanDTO> days;
         @AuraEnabled
         public List<Booking__c> unscheduledBookings;
@@ -322,6 +324,8 @@ public with sharing class TripPlannerController {
         }
         try {
             ItineraryDTO itinerary = new ItineraryDTO();
+            List<Trip__c> trips = TripSelector.selectById(tripId);
+            itinerary.trip = trips.isEmpty() ? null : trips[0];
             Map<Id, DayPlanDTO> daysById = new Map<Id, DayPlanDTO>();
             for (Trip_Day__c day : TripSelector.selectDays(tripId)) {
                 DayPlanDTO plan = new DayPlanDTO(day);
@@ -631,8 +635,40 @@ public with sharing class TripPlannerController {
     }
 
     /**
+     * Puts a planned trip on the calendar. Day 1 becomes the start date and every planned day keeps its bookings,
+     * places, and shots. Without an end date the trip keeps its planned length. A trip that is still an Idea moves
+     * to Planning.
+     *
+     * @param tripId Trip to date.
+     * @param startDate First day of the trip.
+     * @param endDate Optional last day. Blank keeps the planned number of days.
+     */
+    @AuraEnabled
+    public static void setTripDates(Id tripId, Date startDate, Date endDate) {
+        if (tripId == null) {
+            throw buildAuraException('Trip is required.');
+        }
+        if (startDate == null) {
+            throw buildAuraException('Choose a start date.');
+        }
+        if (endDate != null && endDate < startDate) {
+            throw buildAuraException('End date must be on or after the start date.');
+        }
+        try {
+            Trip__c current = [SELECT Id, Status__c FROM Trip__c WHERE Id = :tripId WITH USER_MODE];
+            Trip__c updated = new Trip__c(Id = tripId, Start_Date__c = startDate, End_Date__c = endDate);
+            if (current.Status__c == 'Idea') {
+                updated.Status__c = 'Planning';
+            }
+            Database.update(updated, AccessLevel.USER_MODE);
+        } catch (Exception ex) {
+            throw failure('Unable to set the trip dates.', ex);
+        }
+    }
+
+    /**
      * @param tripId Parent trip.
-     * @return Days for that trip, in calendar order.
+     * @return Days for that trip, in day order.
      */
     @AuraEnabled(cacheable=true)
     public static List<Trip_Day__c> getTripDays(Id tripId) {

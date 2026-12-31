@@ -297,10 +297,11 @@ public without sharing class TripExpenseSyncService {
     }
 
     private static Id resolveTravelCategoryId() {
+        Id currentUserId = UserInfo.getUserId();
         List<Expense_Category__c> existing = [
             SELECT Id
             FROM Expense_Category__c
-            WHERE Name = :TRAVEL_CATEGORY_NAME
+            WHERE Name = :TRAVEL_CATEGORY_NAME AND OwnerId = :currentUserId
             LIMIT 1
         ];
         if (!existing.isEmpty()) {

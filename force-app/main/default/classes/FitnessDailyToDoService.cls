@@ -5,8 +5,7 @@
 public without sharing class FitnessDailyToDoService {
     public static final Decimal CALORIE_TOLERANCE = 0.10;
 
-    private static Fitness_Goal__c cachedGoal;
-    private static Boolean goalLoaded = false;
+    private static Map<Id, Fitness_Goal__c> cachedGoalsByOwner = new Map<Id, Fitness_Goal__c>();
 
     /**
      * Creates today's four fitness to-dos when they are missing and refreshes targets and actuals.
@@ -14,18 +13,22 @@ public without sharing class FitnessDailyToDoService {
      * @param activityDate Day to create or refresh.
      */
     public static void ensureDailyItems(Date activityDate) {
-        if (activityDate == null) {
+        ensureDailyItems(activityDate, UserInfo.getUserId());
+    }
+
+    public static void ensureDailyItems(Date activityDate, Id ownerId) {
+        if (activityDate == null || ownerId == null) {
             return;
         }
-        ensureRows(new Set<Date>{ activityDate });
-        syncActualsInternal(new Set<Date>{ activityDate }, false);
+        ensureRows(new Set<Date>{ activityDate }, ownerId);
+        syncActualsInternal(new Set<Date>{ activityDate }, false, ownerId);
     }
 
     public static final Integer HISTORY_DAYS = 90;
 
     /**
      * Day rollover: scores earlier days that are still open as Completed or Missed, drops rows older than
-     * HISTORY_DAYS, then creates the four for the given day.
+     * HISTORY_DAYS, then creates the four for the given day for every user with an active fitness goal.
      *
      * @param activityDate The new day.
      */
@@ -33,12 +36,31 @@ public without sharing class FitnessDailyToDoService {
         if (activityDate == null) {
             return;
         }
+        Set<Id> ownerIds = new Set<Id>();
+        for (Fitness_Goal__c goal : [
+            SELECT OwnerId
+            FROM Fitness_Goal__c
+            WHERE Active__c = TRUE
+            WITH SYSTEM_MODE
+        ]) {
+            ownerIds.add(goal.OwnerId);
+        }
+        if (ownerIds.isEmpty()) {
+            ownerIds.add(UserInfo.getUserId());
+        }
+        for (Id ownerId : ownerIds) {
+            replaceDailyItemsForOwner(activityDate, ownerId);
+        }
+    }
+
+    private static void replaceDailyItemsForOwner(Date activityDate, Id ownerId) {
         Set<String> scored = new Set<String>{ ToDoConstants.STATUS_COMPLETED, ToDoConstants.STATUS_MISSED };
         Set<Date> unscored = new Set<Date>();
         for (To_Do__c row : [
             SELECT To_Do_Date__c
             FROM To_Do__c
             WHERE Source__c = :ToDoConstants.SOURCE_DAILY_FITNESS
+                AND OwnerId = :ownerId
                 AND To_Do_Date__c < :activityDate
                 AND To_Do_Date__c >= :activityDate.addDays(-HISTORY_DAYS)
                 AND Status__c NOT IN :scored
@@ -47,19 +69,21 @@ public without sharing class FitnessDailyToDoService {
             unscored.add(row.To_Do_Date__c);
         }
         if (!unscored.isEmpty()) {
-            syncActualsInternal(unscored, false);
-            applyEvaluation(unscored);
+            syncActualsInternal(unscored, false, ownerId);
+            applyEvaluation(unscored, ownerId);
         }
         List<To_Do__c> expired = [
             SELECT Id
             FROM To_Do__c
-            WHERE Source__c = :ToDoConstants.SOURCE_DAILY_FITNESS AND To_Do_Date__c < :activityDate.addDays(-HISTORY_DAYS)
+            WHERE Source__c = :ToDoConstants.SOURCE_DAILY_FITNESS
+                AND OwnerId = :ownerId
+                AND To_Do_Date__c < :activityDate.addDays(-HISTORY_DAYS)
             WITH SYSTEM_MODE
         ];
         if (!expired.isEmpty()) {
             Database.delete(expired, AccessLevel.SYSTEM_MODE);
         }
-        ensureDailyItems(activityDate);
+        ensureDailyItems(activityDate, ownerId);
     }
 
     /**
@@ -68,11 +92,15 @@ public without sharing class FitnessDailyToDoService {
      * @param activityDates Dates whose logs changed.
      */
     public static void syncActuals(Set<Date> activityDates) {
-        if (activityDates == null || activityDates.isEmpty()) {
+        syncActuals(activityDates, UserInfo.getUserId());
+    }
+
+    public static void syncActuals(Set<Date> activityDates, Id ownerId) {
+        if (activityDates == null || activityDates.isEmpty() || ownerId == null) {
             return;
         }
-        ensureRows(activityDates);
-        syncActualsInternal(activityDates, true);
+        ensureRows(activityDates, ownerId);
+        syncActualsInternal(activityDates, true, ownerId);
     }
 
     /**
@@ -81,12 +109,16 @@ public without sharing class FitnessDailyToDoService {
      * @param activityDate Day to score. The nightly job passes yesterday.
      */
     public static void evaluateDay(Date activityDate) {
-        if (activityDate == null) {
+        evaluateDay(activityDate, UserInfo.getUserId());
+    }
+
+    public static void evaluateDay(Date activityDate, Id ownerId) {
+        if (activityDate == null || ownerId == null) {
             return;
         }
-        ensureRows(new Set<Date>{ activityDate });
-        syncActualsInternal(new Set<Date>{ activityDate }, false);
-        applyEvaluation(new Set<Date>{ activityDate });
+        ensureRows(new Set<Date>{ activityDate }, ownerId);
+        syncActualsInternal(new Set<Date>{ activityDate }, false, ownerId);
+        applyEvaluation(new Set<Date>{ activityDate }, ownerId);
     }
 
     /**
@@ -162,18 +194,18 @@ public without sharing class FitnessDailyToDoService {
         return dates;
     }
 
-    private static void ensureRows(Set<Date> activityDates) {
+    private static void ensureRows(Set<Date> activityDates, Id ownerId) {
         Set<Date> dates = cleanDates(activityDates);
         if (dates.isEmpty()) {
             return;
         }
-        Map<String, Decimal> targets = targetsFrom(loadGoal());
+        Map<String, Decimal> targets = targetsFrom(loadGoal(ownerId));
         Map<String, String> units = unitsBySubtype();
         String dailySource = ToDoConstants.SOURCE_DAILY_FITNESS;
         List<To_Do__c> existingRows = [
             SELECT Daily_Key__c
             FROM To_Do__c
-            WHERE Source__c = :dailySource AND To_Do_Date__c IN :dates
+            WHERE Source__c = :dailySource AND OwnerId = :ownerId AND To_Do_Date__c IN :dates
             WITH SYSTEM_MODE
         ];
         Set<String> existingKeys = new Set<String>();
@@ -185,7 +217,7 @@ public without sharing class FitnessDailyToDoService {
         List<To_Do__c> rows = new List<To_Do__c>();
         for (Date activityDate : dates) {
             for (String subtype : ToDoConstants.FITNESS_SUBTYPES) {
-                String key = ToDoConstants.dailyKey(activityDate, subtype);
+                String key = ToDoConstants.dailyKey(ownerId, activityDate, subtype);
                 if (existingKeys.contains(key) && activityDate < today) {
                     continue;
                 }
@@ -195,6 +227,7 @@ public without sharing class FitnessDailyToDoService {
                     Unit__c = units.get(subtype)
                 );
                 if (!existingKeys.contains(key)) {
+                    row.OwnerId = ownerId;
                     row.Name = subtype + ' · ' + String.valueOf(activityDate);
                     row.Type__c = ToDoConstants.TYPE_FITNESS;
                     row.Sub_Type__c = subtype;
@@ -211,20 +244,21 @@ public without sharing class FitnessDailyToDoService {
         }
     }
 
-    private static void syncActualsInternal(Set<Date> activityDates, Boolean evaluatePast) {
+    private static void syncActualsInternal(Set<Date> activityDates, Boolean evaluatePast, Id ownerId) {
         Set<Date> dates = cleanDates(activityDates);
         if (dates.isEmpty()) {
             return;
         }
-        Map<Date, Map<String, Decimal>> actuals = collectActuals(dates);
+        Map<Date, Map<String, Decimal>> actuals = collectActuals(dates, ownerId);
         List<To_Do__c> rows = [
             SELECT Id, Sub_Type__c, To_Do_Date__c, Status__c, Target_Value__c, Completed_Date__c
             FROM To_Do__c
-            WHERE Source__c = :ToDoConstants.SOURCE_DAILY_FITNESS AND To_Do_Date__c IN :dates
+            WHERE Source__c = :ToDoConstants.SOURCE_DAILY_FITNESS AND OwnerId = :ownerId AND To_Do_Date__c IN :dates
             WITH SYSTEM_MODE
         ];
         Date today = Date.today();
-        String goalType = loadGoal() == null ? null : loadGoal().Goal_Type__c;
+        Fitness_Goal__c ownerGoal = loadGoal(ownerId);
+        String goalType = ownerGoal == null ? null : ownerGoal.Goal_Type__c;
         for (To_Do__c row : rows) {
             Decimal actual = 0;
             Map<String, Decimal> bySubtype = actuals.get(row.To_Do_Date__c);
@@ -263,19 +297,20 @@ public without sharing class FitnessDailyToDoService {
                     pastDates.add(activityDate);
                 }
             }
-            applyEvaluation(pastDates);
+            applyEvaluation(pastDates, ownerId);
         }
     }
 
-    private static void applyEvaluation(Set<Date> activityDates) {
+    private static void applyEvaluation(Set<Date> activityDates, Id ownerId) {
         if (activityDates == null || activityDates.isEmpty()) {
             return;
         }
-        String goalType = loadGoal() == null ? null : loadGoal().Goal_Type__c;
+        Fitness_Goal__c ownerGoal = loadGoal(ownerId);
+        String goalType = ownerGoal == null ? null : ownerGoal.Goal_Type__c;
         List<To_Do__c> rows = [
             SELECT Id, Sub_Type__c, Target_Value__c, Actual_Value__c, Unit__c
             FROM To_Do__c
-            WHERE Source__c = :ToDoConstants.SOURCE_DAILY_FITNESS AND To_Do_Date__c IN :activityDates
+            WHERE Source__c = :ToDoConstants.SOURCE_DAILY_FITNESS AND OwnerId = :ownerId AND To_Do_Date__c IN :activityDates
             WITH SYSTEM_MODE
         ];
         for (To_Do__c row : rows) {
@@ -287,12 +322,12 @@ public without sharing class FitnessDailyToDoService {
         }
     }
 
-    private static Map<Date, Map<String, Decimal>> collectActuals(Set<Date> dates) {
+    private static Map<Date, Map<String, Decimal>> collectActuals(Set<Date> dates, Id ownerId) {
         Map<Date, Map<String, Decimal>> actuals = new Map<Date, Map<String, Decimal>>();
         for (AggregateResult result : [
             SELECT Log_Date__c logDate, SUM(Calories__c) calories, SUM(Protein_g__c) protein
             FROM Food_Log__c
-            WHERE Log_Date__c IN :dates
+            WHERE Log_Date__c IN :dates AND OwnerId = :ownerId
             WITH SYSTEM_MODE
             GROUP BY Log_Date__c
         ]) {
@@ -303,7 +338,7 @@ public without sharing class FitnessDailyToDoService {
         for (AggregateResult result : [
             SELECT Log_Date__c logDate, SUM(Duration_Minutes__c) minutes
             FROM Cardio_Log__c
-            WHERE Log_Date__c IN :dates
+            WHERE Log_Date__c IN :dates AND OwnerId = :ownerId
             WITH SYSTEM_MODE
             GROUP BY Log_Date__c
         ]) {
@@ -312,7 +347,7 @@ public without sharing class FitnessDailyToDoService {
         for (AggregateResult result : [
             SELECT Log_Date__c logDate, SUM(Duration_Minutes__c) minutes
             FROM Exercise_Log__c
-            WHERE Log_Date__c IN :dates
+            WHERE Log_Date__c IN :dates AND OwnerId = :ownerId
             WITH SYSTEM_MODE
             GROUP BY Log_Date__c
         ]) {
@@ -478,21 +513,20 @@ public without sharing class FitnessDailyToDoService {
         };
     }
 
-    private static Fitness_Goal__c loadGoal() {
-        if (!goalLoaded) {
+    private static Fitness_Goal__c loadGoal(Id ownerId) {
+        if (!cachedGoalsByOwner.containsKey(ownerId)) {
             List<Fitness_Goal__c> goals = [
                 SELECT Id, Goal_Type__c, Daily_Calorie_Target__c, Daily_Protein_Target_g__c,
                     Daily_Cardio_Minutes_Target__c, Daily_Exercise_Minutes_Target__c
                 FROM Fitness_Goal__c
-                WHERE Active__c = TRUE
+                WHERE Active__c = TRUE AND OwnerId = :ownerId
                 WITH SYSTEM_MODE
                 ORDER BY LastModifiedDate DESC
                 LIMIT 1
             ];
-            cachedGoal = goals.isEmpty() ? null : goals[0];
-            goalLoaded = true;
+            cachedGoalsByOwner.put(ownerId, goals.isEmpty() ? null : goals[0]);
         }
-        return cachedGoal;
+        return cachedGoalsByOwner.get(ownerId);
     }
 
     private static Set<Date> cleanDates(Set<Date> activityDates) {

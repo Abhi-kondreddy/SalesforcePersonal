@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Trip_Type__c</fullName>
+    <description>Day Trip for one day, Weekend Trip for one night (two days), Longer Trip for two or more nights. Follows the dates, or the planned days while the trip has no dates.</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    OR(ISBLANK(Duration_Days__c), Duration_Days__c &lt; 1),
+    &quot;&quot;,
+    IF(
+        Duration_Days__c = 1,
+        &quot;Day Trip&quot;,
+        IF(Duration_Days__c = 2, &quot;Weekend Trip&quot;, &quot;Longer Trip&quot;)
+    )
+)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <inlineHelpText>Filled in from the trip length: 1 day is a Day Trip, 1 night is a Weekend Trip, 2 or more nights is a Longer Trip.</inlineHelpText>
+    <label>Trip Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

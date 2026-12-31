@@ -70,6 +70,11 @@ public class ToDoConstants {
      * @return External id that allows one generated fitness to-do per day and subtype.
      */
     public static String dailyKey(Date activityDate, String subtype) {
-        return 'FIT-' + String.valueOf(activityDate) + '-' + subtype;
+        return dailyKey(UserInfo.getUserId(), activityDate, subtype);
+    }
+
+    public static String dailyKey(Id ownerId, Date activityDate, String subtype) {
+        String shortOwner = ownerId == null ? '' : String.valueOf(ownerId).substring(0, 15);
+        return 'F-' + shortOwner + '-' + String.valueOf(activityDate) + '-' + subtype;
     }
 }

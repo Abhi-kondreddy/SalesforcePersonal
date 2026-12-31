@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Planned_Days_Required</fullName>
+    <active>true</active>
+    <description>An undated trip needs a planned length between 1 and 366 days.</description>
+    <errorConditionFormula>(ISBLANK(Start_Date__c) &amp;&amp; ISBLANK(Planned_Days__c)) || Planned_Days__c &lt; 1 || Planned_Days__c &gt; 366</errorConditionFormula>
+    <errorDisplayField>Planned_Days__c</errorDisplayField>
+    <errorMessage>Enter how many days the trip is planned for (1 to 366), or set the trip dates.</errorMessage>
+</ValidationRule>

@@ -2,9 +2,9 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Day_Date__c</fullName>
     <description>Calendar date this trip day represents.</description>
-    <inlineHelpText>One trip day exists for each date from the trip start through the trip end.</inlineHelpText>
+    <inlineHelpText>Blank until the trip has dates. Day 1 is the trip start date.</inlineHelpText>
     <label>Day Date</label>
-    <required>true</required>
+    <required>false</required>
     <trackTrending>false</trackTrending>
     <type>Date</type>
 </CustomField>

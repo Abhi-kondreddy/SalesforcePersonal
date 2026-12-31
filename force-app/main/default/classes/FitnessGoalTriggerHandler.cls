@@ -8,12 +8,14 @@ public with sharing class FitnessGoalTriggerHandler {
     public static void handleBeforeSave(List<Fitness_Goal__c> newList) {
         List<Fitness_Goal__c> activeInTransaction = new List<Fitness_Goal__c>();
         Set<Id> activeIdsInTransaction = new Set<Id>();
+        Set<Id> ownerIds = new Set<Id>();
         for (Fitness_Goal__c goal : newList) {
             if (goal.Current_Weight__c == null && goal.Start_Weight__c != null) {
                 goal.Current_Weight__c = goal.Start_Weight__c;
             }
             if (goal.Active__c == true) {
                 activeInTransaction.add(goal);
+                ownerIds.add(goal.OwnerId != null ? goal.OwnerId : UserInfo.getUserId());
                 if (goal.Id != null) {
                     activeIdsInTransaction.add(goal.Id);
                 }
@@ -23,18 +25,21 @@ public with sharing class FitnessGoalTriggerHandler {
             return;
         }
 
-        Boolean anotherGoalIsActive = ![
-            SELECT Id
+        Set<Id> ownersWithActiveGoal = new Set<Id>();
+        for (Fitness_Goal__c existing : [
+            SELECT Id, OwnerId
             FROM Fitness_Goal__c
             WHERE Active__c = true
+            AND OwnerId IN :ownerIds
             AND Id NOT IN :activeIdsInTransaction
-            LIMIT 1
-        ].isEmpty();
+        ]) {
+            ownersWithActiveGoal.add(existing.OwnerId);
+        }
 
-        Boolean allowFirst = !anotherGoalIsActive;
         for (Fitness_Goal__c goal : activeInTransaction) {
-            if (allowFirst) {
-                allowFirst = false;
+            Id ownerId = goal.OwnerId != null ? goal.OwnerId : UserInfo.getUserId();
+            if (!ownersWithActiveGoal.contains(ownerId)) {
+                ownersWithActiveGoal.add(ownerId);
                 continue;
             }
             goal.Active__c.addError(ACTIVE_GOAL_ERROR);

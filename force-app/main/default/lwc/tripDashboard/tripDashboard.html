@@ -106,7 +106,10 @@
                                 </div>
                                 <span class={trip.statusClass}>{trip.status}</span>
                             </div>
-                            <p class="countdown">{trip.countdown}</p>
+                            <p class="countdown">
+                                {trip.countdown}
+                                <lightning-badge lwc:if={trip.tripType} label={trip.tripType} class="slds-m-left_x-small"></lightning-badge>
+                            </p>
                             <p class="dates">{trip.dates}</p>
                             <div class="bar" aria-hidden="true"><div class={trip.budgetClass} style={trip.budgetStyle}></div></div>
                             <p class="meta">{trip.budgetLabel} · {trip.places} · {trip.shots}</p>

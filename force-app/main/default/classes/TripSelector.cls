@@ -3,7 +3,7 @@
  */
 public inherited sharing class TripSelector {
     /**
-     * Trips that have not ended and are not cancelled, soonest first.
+     * Trips that have not ended and are not cancelled, soonest first, then trips still being planned without dates.
      *
      * @param maxRows Maximum trips to return.
      * @return Upcoming trips with budget and progress fields.
@@ -26,15 +26,17 @@ public inherited sharing class TripSelector {
                 Budget_Used_Percent__c,
                 Days_Until_Start__c,
                 Duration_Days__c,
+                Planned_Days__c,
+                Trip_Type__c,
                 Places_Count__c,
                 Places_Visited__c,
                 Shots_Planned__c,
                 Shots_Done__c,
                 Items_Packed__c
             FROM Trip__c
-            WHERE Status__c != 'Cancelled' AND End_Date__c >= TODAY
+            WHERE Status__c != 'Cancelled' AND (End_Date__c >= TODAY OR End_Date__c = NULL)
             WITH USER_MODE
-            ORDER BY Start_Date__c ASC, Name ASC
+            ORDER BY Start_Date__c ASC NULLS LAST, Name ASC
             LIMIT :rowLimit
         ];
     }
@@ -62,6 +64,8 @@ public inherited sharing class TripSelector {
                 Budget_Used_Percent__c,
                 Days_Until_Start__c,
                 Duration_Days__c,
+                Planned_Days__c,
+                Trip_Type__c,
                 Places_Count__c,
                 Places_Visited__c,
                 Shots_Planned__c,
@@ -77,7 +81,7 @@ public inherited sharing class TripSelector {
 
     /**
      * @param tripId Parent trip Id.
-     * @return Trip days in calendar order.
+     * @return Trip days in day order.
      */
     public static List<Trip_Day__c> selectDays(Id tripId) {
         return [
@@ -85,7 +89,7 @@ public inherited sharing class TripSelector {
             FROM Trip_Day__c
             WHERE Trip__c = :tripId
             WITH USER_MODE
-            ORDER BY Day_Date__c ASC
+            ORDER BY Day_Number__c ASC
         ];
     }
 
@@ -203,7 +207,7 @@ public inherited sharing class TripSelector {
             FROM Trip__c
             WHERE Id != :tripId
             WITH USER_MODE
-            ORDER BY Start_Date__c DESC
+            ORDER BY Start_Date__c DESC NULLS LAST
             LIMIT :rowLimit
         ];
     }

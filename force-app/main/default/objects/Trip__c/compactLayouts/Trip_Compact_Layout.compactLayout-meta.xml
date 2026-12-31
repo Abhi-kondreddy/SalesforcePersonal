@@ -4,6 +4,7 @@
     <fields>Name</fields>
     <fields>Destination__c</fields>
     <fields>Status__c</fields>
+    <fields>Trip_Type__c</fields>
     <fields>Start_Date__c</fields>
     <fields>Total_Budget__c</fields>
     <label>Trip Compact Layout</label>

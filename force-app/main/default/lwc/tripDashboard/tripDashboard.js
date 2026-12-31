@@ -54,6 +54,7 @@ export default class TripDashboard extends NavigationMixin(LightningElement) {
                 name: trip.Name,
                 destination: trip.Destination__c,
                 status: trip.Status__c,
+                tripType: trip.Trip_Type__c,
                 statusClass: `status-pill status-${(trip.Status__c || 'idea').toLowerCase().replace(/\s+/g, '-')}`,
                 dates: this.dateRange(trip.Start_Date__c, trip.End_Date__c),
                 countdown: this.countdown(trip),
@@ -144,6 +145,10 @@ export default class TripDashboard extends NavigationMixin(LightningElement) {
     }
 
     countdown(trip) {
+        if (!trip.Start_Date__c) {
+            const planned = trip.Planned_Days__c || trip.Duration_Days__c || 0;
+            return `${planned} ${planned === 1 ? 'day' : 'days'} planned`;
+        }
         const days = trip.Days_Until_Start__c;
         if (days === 0 || (days < 0 && trip.End_Date__c >= this.todayIso())) {
             return 'Happening now';
@@ -159,7 +164,7 @@ export default class TripDashboard extends NavigationMixin(LightningElement) {
 
     dateRange(start, end) {
         if (!start) {
-            return '';
+            return 'Dates TBD';
         }
         return start === end ? start : `${start} to ${end}`;
     }

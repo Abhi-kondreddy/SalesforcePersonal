@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Dates_Required_When_Booked</fullName>
+    <active>true</active>
+    <description>A trip needs dates once it is booked, under way, or done.</description>
+    <errorConditionFormula>ISBLANK(Start_Date__c) &amp;&amp; (ISPICKVAL(Status__c, &apos;Booked&apos;) || ISPICKVAL(Status__c, &apos;In Progress&apos;) || ISPICKVAL(Status__c, &apos;Completed&apos;))</errorConditionFormula>
+    <errorDisplayField>Start_Date__c</errorDisplayField>
+    <errorMessage>Set the trip dates before marking it Booked, In Progress, or Completed.</errorMessage>
+</ValidationRule>

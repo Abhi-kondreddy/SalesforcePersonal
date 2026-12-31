@@ -4,7 +4,7 @@
     <description>Days from today until the trip starts.</description>
     <externalId>false</externalId>
     <formula>Start_Date__c - TODAY()</formula>
-    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
     <inlineHelpText>Negative after the start date has passed.</inlineHelpText>
     <label>Days Until Start</label>
     <precision>18</precision>

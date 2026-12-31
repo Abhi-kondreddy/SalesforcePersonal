@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Both_Dates_Or_Neither</fullName>
+    <active>true</active>
+    <description>Start and end date are set together. A blank end date is filled from Planned Days before this runs.</description>
+    <errorConditionFormula>ISBLANK(Start_Date__c) &lt;&gt; ISBLANK(End_Date__c)</errorConditionFormula>
+    <errorDisplayField>End_Date__c</errorDisplayField>
+    <errorMessage>Set both the start and end date, or leave both blank while planning.</errorMessage>
+</ValidationRule>
