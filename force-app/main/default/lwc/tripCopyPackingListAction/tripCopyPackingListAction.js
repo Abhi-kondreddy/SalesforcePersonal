@@ -5,10 +5,10 @@ export default class TripCopyPackingListAction extends LightningElement {
     @api recordId;
 
     @api async invoke() {
-        await pickAndRun(this, 'trip.copyPacking', {
-            label: 'Copy packing list from',
-            confirmLabel: 'Copy',
-            emptyMessage: 'No other trip has a packing list yet.'
+        await pickAndRun(this, 'trip.addPackingList', {
+            label: 'Add packing list',
+            confirmLabel: 'Add',
+            emptyMessage: 'Create a packing list with items in the Packing Lists tab first.'
         });
     }
 }

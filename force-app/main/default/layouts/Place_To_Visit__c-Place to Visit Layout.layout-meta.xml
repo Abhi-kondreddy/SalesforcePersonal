@@ -98,7 +98,7 @@
         <fields>Format__c</fields>
         <fields>Status__c</fields>
         <fields>Platform__c</fields>
-        <relatedList>Content_Shot__c.Place_To_Visit__c</relatedList>
+        <relatedList>Media__c.Place_To_Visit__c</relatedList>
     </relatedLists>
     <showEmailCheckbox>false</showEmailCheckbox>
     <showHighlightsPanel>false</showHighlightsPanel>

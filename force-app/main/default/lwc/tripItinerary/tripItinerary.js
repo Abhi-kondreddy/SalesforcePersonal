@@ -55,7 +55,7 @@ export default class TripItinerary extends LightningElement {
     get unscheduled() {
         return this.decorate(this.itinerary?.unscheduledBookings, 'Booking__c', 'Booking')
             .concat(this.decorate(this.itinerary?.unscheduledPlaces, 'Place_To_Visit__c', 'Place'))
-            .concat(this.decorate(this.itinerary?.unscheduledShots, 'Content_Shot__c', 'Shot'));
+            .concat(this.decorate(this.itinerary?.unscheduledMedia, 'Media__c', 'Media'));
     }
 
     get hasUnscheduled() {
@@ -147,7 +147,7 @@ export default class TripItinerary extends LightningElement {
             undated: !plan.day.Day_Date__c,
             items: this.decorate(plan.bookings, 'Booking__c', 'Booking')
                 .concat(this.decorate(plan.places, 'Place_To_Visit__c', 'Place'))
-                .concat(this.decorate(plan.shots, 'Content_Shot__c', 'Shot'))
+                .concat(this.decorate(plan.media, 'Media__c', 'Media'))
         }));
     }
 

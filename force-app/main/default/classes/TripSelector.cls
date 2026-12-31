@@ -30,8 +30,8 @@ public inherited sharing class TripSelector {
                 Trip_Type__c,
                 Places_Count__c,
                 Places_Visited__c,
-                Shots_Planned__c,
-                Shots_Done__c,
+                Media_Planned__c,
+                Media_Done__c,
                 Items_Packed__c
             FROM Trip__c
             WHERE Status__c != 'Cancelled' AND (End_Date__c >= TODAY OR End_Date__c = NULL)
@@ -68,8 +68,8 @@ public inherited sharing class TripSelector {
                 Trip_Type__c,
                 Places_Count__c,
                 Places_Visited__c,
-                Shots_Planned__c,
-                Shots_Done__c,
+                Media_Planned__c,
+                Media_Done__c,
                 Items_Packed__c,
                 Notes__c
             FROM Trip__c
@@ -152,9 +152,9 @@ public inherited sharing class TripSelector {
 
     /**
      * @param tripId Parent trip Id.
-     * @return Shots ordered by name, with place and day labels.
+     * @return Media ordered by name, with place and day labels.
      */
-    public static List<Content_Shot__c> selectShots(Id tripId) {
+    public static List<Media__c> selectMedia(Id tripId) {
         return [
             SELECT
                 Id,
@@ -172,7 +172,7 @@ public inherited sharing class TripSelector {
                 Status__c,
                 Posted_Url__c,
                 Is_Complete__c
-            FROM Content_Shot__c
+            FROM Media__c
             WHERE Trip__c = :tripId
             WITH USER_MODE
             ORDER BY Name ASC
@@ -194,21 +194,34 @@ public inherited sharing class TripSelector {
     }
 
     /**
-     * Other trips the packing list can be copied from.
+     * Reusable packing lists that have at least one item.
      *
-     * @param tripId Trip to exclude.
      * @param maxRows Maximum rows.
-     * @return Recent trips.
+     * @return Packing lists by name.
      */
-    public static List<Trip__c> selectCopySources(Id tripId, Integer maxRows) {
+    public static List<Packing_List__c> selectPackingLists(Integer maxRows) {
         Integer rowLimit = normalizeLimit(maxRows);
         return [
-            SELECT Id, Name, Destination__c, Start_Date__c
-            FROM Trip__c
-            WHERE Id != :tripId
+            SELECT Id, Name, Description__c, Item_Count__c
+            FROM Packing_List__c
+            WHERE Item_Count__c > 0
             WITH USER_MODE
-            ORDER BY Start_Date__c DESC NULLS LAST
+            ORDER BY Name ASC
             LIMIT :rowLimit
+        ];
+    }
+
+    /**
+     * @param packingListIds Packing lists to read.
+     * @return Their items in list, category, and sort order.
+     */
+    public static List<Packing_List_Item__c> selectPackingListItems(Set<Id> packingListIds) {
+        return [
+            SELECT Id, Name, Category__c, Quantity__c, Sort_Order__c, Packing_List__c
+            FROM Packing_List_Item__c
+            WHERE Packing_List__c IN :packingListIds
+            WITH USER_MODE
+            ORDER BY Packing_List__r.Name ASC, Category__c ASC, Sort_Order__c ASC NULLS LAST, Name ASC
         ];
     }
 

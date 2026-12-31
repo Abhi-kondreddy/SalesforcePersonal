@@ -1,5 +1,5 @@
 /**
- * Tests for automatic trip days, booking spend types, and shot completion.
+ * Tests for automatic trip days, booking spend types, and media completion.
  */
 @isTest
 private class TripDayGeneratorServiceTest {
@@ -159,6 +159,24 @@ private class TripDayGeneratorServiceTest {
         Assert.areEqual('Weekend Trip', saved.get(plannedWeekend.Id).Trip_Type__c, 'Planned days set the type before there are dates');
     }
 
+    @isTest
+    static void shouldNameTripAfterDestination() {
+        Trip__c trip = undatedTrip('  Ahobilam  ', 2);
+        Assert.areEqual('Ahobilam Trip', [SELECT Name FROM Trip__c WHERE Id = :trip.Id].Name, 'The name is the destination plus Trip');
+
+        update new Trip__c(Id = trip.Id, Name = 'Typed by hand', Destination__c = 'Srisailam');
+        Assert.areEqual('Srisailam Trip', [SELECT Name FROM Trip__c WHERE Id = :trip.Id].Name, 'The name follows the destination');
+
+        update new Trip__c(Id = trip.Id, Destination__c = 'Goa road trip');
+        Assert.areEqual('Goa road trip', [SELECT Name FROM Trip__c WHERE Id = :trip.Id].Name, 'A destination ending in Trip is not doubled');
+
+        String longPlace = 'A'.repeat(100);
+        update new Trip__c(Id = trip.Id, Destination__c = longPlace);
+        String longName = [SELECT Name FROM Trip__c WHERE Id = :trip.Id].Name;
+        Assert.areEqual(80, longName.length(), 'The name fits the 80 character limit');
+        Assert.isTrue(longName.endsWith(' Trip'), 'A shortened name still ends with Trip');
+    }
+
     private static Trip__c undatedTrip(String name, Integer plannedDays) {
         Trip__c trip = new Trip__c(
             Name = name,
@@ -226,19 +244,19 @@ private class TripDayGeneratorServiceTest {
     }
 
     @isTest
-    static void shouldMarkShotCompleteFromStatus() {
-        Trip__c trip = TripTestDataFactory.createTrip('Shots', Date.today(), Date.today(), 100, true);
-        Content_Shot__c shot = TripTestDataFactory.createShot(trip.Id, 'Temple gate', 'Idea', true);
+    static void shouldMarkMediaCompleteFromStatus() {
+        Trip__c trip = TripTestDataFactory.createTrip('Media', Date.today(), Date.today(), 100, true);
+        Media__c media = TripTestDataFactory.createMedia(trip.Id, 'Temple gate', 'Idea', true);
         Assert.isFalse(
-            [SELECT Is_Complete__c FROM Content_Shot__c WHERE Id = :shot.Id].Is_Complete__c,
+            [SELECT Is_Complete__c FROM Media__c WHERE Id = :media.Id].Is_Complete__c,
             'An idea is not complete'
         );
 
-        update new Content_Shot__c(Id = shot.Id, Status__c = 'Posted');
+        update new Media__c(Id = media.Id, Status__c = 'Posted');
         Assert.isTrue(
-            [SELECT Is_Complete__c FROM Content_Shot__c WHERE Id = :shot.Id].Is_Complete__c,
-            'A posted shot is complete'
+            [SELECT Is_Complete__c FROM Media__c WHERE Id = :media.Id].Is_Complete__c,
+            'Posted media is complete'
         );
-        ContentShotTriggerHandler.applyCompletion(null);
+        MediaTriggerHandler.applyCompletion(null);
     }
 }

@@ -3,7 +3,7 @@ import { refreshApex } from '@salesforce/apex';
 import { RefreshEvent, registerRefreshHandler, unregisterRefreshHandler } from 'lightning/refresh';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getPackingBoard from '@salesforce/apex/TripPlannerController.getPackingBoard';
-import copyPackingList from '@salesforce/apex/TripPlannerController.copyPackingList';
+import addPackingLists from '@salesforce/apex/TripPlannerController.addPackingLists';
 import addPackingItem from '@salesforce/apex/TripPlannerController.addPackingItem';
 import setPacked from '@salesforce/apex/TripPlannerController.setPacked';
 
@@ -11,12 +11,12 @@ export default class PackingChecklist extends LightningElement {
     @api recordId;
     board;
     errorMessage;
-    sourceTripId = '';
+    selectedListIds = [];
     itemName = '';
     category = 'Clothes';
     wiredResult;
 
-    categoryOptions = ['Clothes', 'Toiletries', 'Electronics', 'Documents', 'Medicines', 'Misc'].map((value) => ({
+    categoryOptions = ['Clothes', 'Toiletries', 'Electronics', 'Documents', 'Medicines', 'Gear', 'Misc'].map((value) => ({
         label: value,
         value
     }));
@@ -40,20 +40,24 @@ export default class PackingChecklist extends LightningElement {
         if (data) {
             this.board = data;
             this.errorMessage = undefined;
-            if (!this.sourceTripId && data.copySources?.length) {
-                this.sourceTripId = data.copySources[0].Id;
-            }
         } else if (error) {
             this.errorMessage = error?.body?.message || 'Unable to load the packing list.';
         }
     }
 
-    get sourceOptions() {
-        return (this.board?.copySources || []).map((trip) => ({ label: trip.Name, value: trip.Id }));
+    get listOptions() {
+        return (this.board?.packingLists || []).map((list) => {
+            const count = list.Item_Count__c || 0;
+            return { label: `${list.Name} (${count} item${count === 1 ? '' : 's'})`, value: list.Id };
+        });
     }
 
-    get hasSources() {
-        return this.sourceOptions.length > 0;
+    get hasLists() {
+        return this.listOptions.length > 0;
+    }
+
+    get addListsDisabled() {
+        return this.selectedListIds.length === 0;
     }
 
     get groups() {
@@ -74,8 +78,8 @@ export default class PackingChecklist extends LightningElement {
         return `${packed} / ${items.length} packed`;
     }
 
-    handleSource(event) {
-        this.sourceTripId = event.detail.value;
+    handleLists(event) {
+        this.selectedListIds = event.detail.value;
     }
     handleName(event) {
         this.itemName = event.detail.value;
@@ -84,14 +88,17 @@ export default class PackingChecklist extends LightningElement {
         this.category = event.detail.value;
     }
 
-    async copyList() {
+    async addLists() {
         try {
-            const copied = await copyPackingList({ sourceTripId: this.sourceTripId, targetTripId: this.recordId });
-            this.toast('Packing list copied', `${copied} new item${copied === 1 ? '' : 's'} added.`, 'success');
+            const added = await addPackingLists({ packingListIds: this.selectedListIds, tripId: this.recordId });
+            const message =
+                added === 0 ? 'Everything on those lists is already on this trip.' : `${added} new item${added === 1 ? '' : 's'} added.`;
+            this.toast('Packing lists added', message, 'success');
+            this.selectedListIds = [];
             await refreshApex(this.wiredResult);
             this.dispatchEvent(new RefreshEvent());
         } catch (error) {
-            this.toast('Could not copy', error?.body?.message || 'Try again.', 'error');
+            this.toast('Could not add the lists', error?.body?.message || 'Try again.', 'error');
         }
     }
 

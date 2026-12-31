@@ -32,7 +32,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
-                <field>Shots_Done__c</field>
+                <field>Media_Done__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
@@ -82,7 +82,7 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
-                <field>Shots_Planned__c</field>
+                <field>Media_Planned__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Required</behavior>
@@ -181,7 +181,7 @@
         <fields>Status__c</fields>
         <fields>Platform__c</fields>
         <fields>Trip_Day__c</fields>
-        <relatedList>Content_Shot__c.Trip__c</relatedList>
+        <relatedList>Media__c.Trip__c</relatedList>
     </relatedLists>
     <relatedLists>
         <fields>NAME</fields>

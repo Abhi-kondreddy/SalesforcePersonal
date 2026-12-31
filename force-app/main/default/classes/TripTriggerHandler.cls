@@ -3,10 +3,13 @@
  * seeds spend types.
  */
 public with sharing class TripTriggerHandler {
+    private static final String NAME_SUFFIX = ' Trip';
+    private static final Integer NAME_MAX_LENGTH = 80;
+
     /**
-     * Keeps the dates and Planned_Days__c consistent. A start date without an end date gets an end date from the
-     * planned days, a planned-days change on a dated trip moves the end date, clearing the start date clears the end
-     * date, and a dated trip always stores its length in Planned_Days__c.
+     * Names the trip after its destination and keeps the dates and Planned_Days__c consistent. A start date without
+     * an end date gets an end date from the planned days, a planned-days change on a dated trip moves the end date,
+     * clearing the start date clears the end date, and a dated trip always stores its length in Planned_Days__c.
      *
      * @param records Trips about to be saved.
      * @param oldRecords Prior values keyed by Id, or null on insert.
@@ -16,6 +19,9 @@ public with sharing class TripTriggerHandler {
             return;
         }
         for (Trip__c trip : records) {
+            if (String.isNotBlank(trip.Destination__c)) {
+                trip.Name = tripName(trip.Destination__c);
+            }
             Trip__c previous = oldRecords == null ? null : oldRecords.get(trip.Id);
             Boolean datesChanged = previous == null
                 || trip.Start_Date__c != previous.Start_Date__c
@@ -94,6 +100,20 @@ public with sharing class TripTriggerHandler {
      */
     public static void handleAfterUndelete(Set<Id> tripIds) {
         TripExpenseSyncService.restoreMirrorsForTrips(tripIds);
+    }
+
+    /**
+     * @param destination Where the trip goes.
+     * @return The destination followed by Trip, for example Goa Trip. A destination already ending in Trip is kept.
+     */
+    @TestVisible
+    private static String tripName(String destination) {
+        String place = destination.normalizeSpace();
+        String name = place.toLowerCase().endsWith(NAME_SUFFIX.toLowerCase()) ? place : place + NAME_SUFFIX;
+        if (name.length() <= NAME_MAX_LENGTH) {
+            return name;
+        }
+        return place.left(NAME_MAX_LENGTH - NAME_SUFFIX.length()).trim() + NAME_SUFFIX;
     }
 
     private static Set<Id> collectIds(List<Trip__c> records) {

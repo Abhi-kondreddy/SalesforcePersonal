@@ -1,0 +1,31 @@
+<template>
+    <div class="shell">
+        <c-trip-quick-create record-id={recordId} mode="media" oncreated={refresh}></c-trip-quick-create>
+        <template lwc:if={errorMessage}><p class="error" role="alert">{errorMessage}</p></template>
+        <template lwc:elseif={hasMedia}>
+            <p class="progress">{doneLabel}</p>
+            <template for:each={groups} for:item="group">
+                <section key={group.label}>
+                    <h2>{group.label}</h2>
+                    <template for:each={group.rows} for:item="media">
+                        <article key={media.Id} class="card">
+                            <h3>{media.Name}</h3>
+                            <p class="meta">{media.meta}</p>
+                            <p class="meta" lwc:if={media.Hook__c}>{media.Hook__c}</p>
+                            <p class="meta" lwc:if={media.Best_Time_To_Shoot__c}>Best time: {media.Best_Time_To_Shoot__c}</p>
+                            <lightning-combobox
+                                label="Status"
+                                data-id={media.Id}
+                                value={media.Status__c}
+                                options={statusOptions}
+                                onchange={handleStatus}
+                            ></lightning-combobox>
+                            <a lwc:if={media.hasPost} href={media.Posted_Url__c} target="_blank" rel="noopener">Posted link</a>
+                        </article>
+                    </template>
+                </section>
+            </template>
+        </template>
+        <p lwc:else class="muted">No media planned yet.</p>
+    </div>
+</template>

@@ -405,52 +405,52 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Content_Shot__c.Best_Time_To_Shoot__c</field>
+        <field>Media__c.Best_Time_To_Shoot__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Content_Shot__c.Content_Idea__c</field>
+        <field>Media__c.Content_Idea__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Content_Shot__c.Gear_Notes__c</field>
+        <field>Media__c.Gear_Notes__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Content_Shot__c.Hook__c</field>
+        <field>Media__c.Hook__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Content_Shot__c.Is_Complete__c</field>
+        <field>Media__c.Is_Complete__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Content_Shot__c.Place_To_Visit__c</field>
+        <field>Media__c.Place_To_Visit__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Content_Shot__c.Platform__c</field>
+        <field>Media__c.Platform__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Content_Shot__c.Posted_Url__c</field>
+        <field>Media__c.Posted_Url__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Content_Shot__c.Script__c</field>
+        <field>Media__c.Script__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Content_Shot__c.Trip_Day__c</field>
+        <field>Media__c.Trip_Day__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -936,7 +936,7 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
-        <object>Content_Shot__c</object>
+        <object>Media__c</object>
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>

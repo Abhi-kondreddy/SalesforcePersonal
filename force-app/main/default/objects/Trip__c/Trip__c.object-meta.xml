@@ -149,7 +149,7 @@
     <allowInChatterGroups>false</allowInChatterGroups>
     <compactLayoutAssignment>Trip_Compact_Layout</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
-    <description>A personal trip with dates, status, budget, and roll-ups for spend, bookings, places, shots, and packing.</description>
+    <description>A personal trip with dates, status, budget, and roll-ups for spend, bookings, places, media, and packing.</description>
     <enableActivities>true</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>

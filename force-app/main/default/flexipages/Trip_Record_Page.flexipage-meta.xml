@@ -214,11 +214,11 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
-                <componentName>contentShotList</componentName>
-                <identifier>c_contentShotList</identifier>
+                <componentName>mediaList</componentName>
+                <identifier>c_mediaList</identifier>
             </componentInstance>
         </itemInstances>
-        <name>shotsTab</name>
+        <name>mediaTab</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -538,7 +538,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListApiName</name>
-                    <value>Content_Shots__r</value>
+                    <value>Media__r</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListComponentOverride</name>
@@ -553,7 +553,7 @@
                     <value>true</value>
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
-                <identifier>rel_shots</identifier>
+                <identifier>rel_media</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -698,14 +698,14 @@
             <componentInstance>
                 <componentInstanceProperties>
                     <name>body</name>
-                    <value>shotsTab</value>
+                    <value>mediaTab</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>title</name>
-                    <value>Shots</value>
+                    <value>Media</value>
                 </componentInstanceProperties>
                 <componentName>flexipage:tab</componentName>
-                <identifier>tab_shots</identifier>
+                <identifier>tab_media</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>

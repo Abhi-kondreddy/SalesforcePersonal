@@ -22,7 +22,7 @@
         <headerColor>#0E6BA8</headerColor>
         <shouldOverrideOrgTheme>true</shouldOverrideOrgTheme>
     </brand>
-    <description>Plan trips, bookings, places, and video shots, and log trip spending into Money.</description>
+    <description>Plan trips, bookings, places, and media, and log trip spending into Money.</description>
     <formFactors>Small</formFactors>
     <formFactors>Large</formFactors>
     <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
@@ -34,6 +34,7 @@
     <tabs>Trip_Planner_Home</tabs>
     <tabs>Trip__c</tabs>
     <tabs>Quick_Trip_Expense</tabs>
-    <tabs>Shot_List</tabs>
+    <tabs>Media_List</tabs>
+    <tabs>Packing_List__c</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

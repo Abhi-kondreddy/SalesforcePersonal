@@ -3,7 +3,7 @@ import TripQuickCreate from 'c/tripQuickCreate';
 
 jest.mock('@salesforce/apex/TripPlannerController.createBooking', () => ({ default: jest.fn() }), { virtual: true });
 jest.mock('@salesforce/apex/TripPlannerController.createPlace', () => ({ default: jest.fn() }), { virtual: true });
-jest.mock('@salesforce/apex/TripPlannerController.createShot', () => ({ default: jest.fn() }), { virtual: true });
+jest.mock('@salesforce/apex/TripPlannerController.createMedia', () => ({ default: jest.fn() }), { virtual: true });
 jest.mock('@salesforce/apex/TripPlannerController.getSpendTypes', () => ({ default: jest.fn() }), { virtual: true });
 
 describe('c-trip-quick-create', () => {

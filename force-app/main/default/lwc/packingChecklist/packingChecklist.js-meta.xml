@@ -3,7 +3,7 @@
     <apiVersion>67.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Packing Checklist</masterLabel>
-    <description>Packing items grouped by category, with a packed checkbox and copy from a previous trip.</description>
+    <description>Packing items grouped by category, with a packed checkbox and one-click add from your packing lists.</description>
     <targets>
         <target>lightning__RecordPage</target>
     </targets>

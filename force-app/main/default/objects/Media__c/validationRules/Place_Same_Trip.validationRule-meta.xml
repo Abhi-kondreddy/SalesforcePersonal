@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Place_Same_Trip</fullName>
+    <active>true</active>
+    <description>Media on a trip can only point at a place on the same trip.</description>
+    <errorConditionFormula>AND(NOT(ISBLANK(Place_To_Visit__c)), NOT(ISBLANK(Trip__c)), Place_To_Visit__r.Trip__c &lt;&gt; Trip__c)</errorConditionFormula>
+    <errorDisplayField>Place_To_Visit__c</errorDisplayField>
+    <errorMessage>Choose a place from this trip.</errorMessage>
+</ValidationRule>

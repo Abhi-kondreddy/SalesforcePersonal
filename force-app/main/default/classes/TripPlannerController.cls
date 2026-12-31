@@ -1,11 +1,11 @@
 /**
- * AuraEnabled controller for the Trip Planner home page, itinerary, bookings, places, shots, budget, and packing list.
+ * AuraEnabled controller for the Trip Planner home page, itinerary, bookings, places, media, budget, and packing list.
  */
 public with sharing class TripPlannerController {
     private static final Set<String> ASSIGNABLE_OBJECTS = new Set<String>{
         'Booking__c',
         'Place_To_Visit__c',
-        'Content_Shot__c'
+        'Media__c'
     };
 
     /**
@@ -38,7 +38,7 @@ public with sharing class TripPlannerController {
         @AuraEnabled
         public List<Place_To_Visit__c> todayPlaces;
         @AuraEnabled
-        public List<Content_Shot__c> todayShots;
+        public List<Media__c> todayMedia;
         @AuraEnabled
         public List<To_Do__c> todayTodos;
         @AuraEnabled
@@ -52,7 +52,7 @@ public with sharing class TripPlannerController {
         public TripOverviewDTO() {
             this.todayBookings = new List<Booking__c>();
             this.todayPlaces = new List<Place_To_Visit__c>();
-            this.todayShots = new List<Content_Shot__c>();
+            this.todayMedia = new List<Media__c>();
             this.todayTodos = new List<To_Do__c>();
             this.packingPacked = 0;
             this.packingTotal = 0;
@@ -70,7 +70,7 @@ public with sharing class TripPlannerController {
         @AuraEnabled
         public List<Place_To_Visit__c> places;
         @AuraEnabled
-        public List<Content_Shot__c> shots;
+        public List<Media__c> media;
 
         /**
          * @param day Trip day this column represents.
@@ -79,7 +79,7 @@ public with sharing class TripPlannerController {
             this.day = day;
             this.bookings = new List<Booking__c>();
             this.places = new List<Place_To_Visit__c>();
-            this.shots = new List<Content_Shot__c>();
+            this.media = new List<Media__c>();
         }
     }
 
@@ -96,7 +96,7 @@ public with sharing class TripPlannerController {
         @AuraEnabled
         public List<Place_To_Visit__c> unscheduledPlaces;
         @AuraEnabled
-        public List<Content_Shot__c> unscheduledShots;
+        public List<Media__c> unscheduledMedia;
 
         /**
          * Empty itinerary.
@@ -105,7 +105,7 @@ public with sharing class TripPlannerController {
             this.days = new List<DayPlanDTO>();
             this.unscheduledBookings = new List<Booking__c>();
             this.unscheduledPlaces = new List<Place_To_Visit__c>();
-            this.unscheduledShots = new List<Content_Shot__c>();
+            this.unscheduledMedia = new List<Media__c>();
         }
     }
 
@@ -197,20 +197,20 @@ public with sharing class TripPlannerController {
     }
 
     /**
-     * Packing list plus trips it can be copied from.
+     * The trip's packing items plus the reusable packing lists that can be added to it.
      */
     public class PackingBoardDTO {
         @AuraEnabled
         public List<Packing_Item__c> items;
         @AuraEnabled
-        public List<Trip__c> copySources;
+        public List<Packing_List__c> packingLists;
 
         /**
          * Empty packing board.
          */
         public PackingBoardDTO() {
             this.items = new List<Packing_Item__c>();
-            this.copySources = new List<Trip__c>();
+            this.packingLists = new List<Packing_List__c>();
         }
     }
 
@@ -288,9 +288,9 @@ public with sharing class TripPlannerController {
                     overview.todayPlaces.add(place);
                 }
             }
-            for (Content_Shot__c shot : TripSelector.selectShots(tripId)) {
-                if (shot.Trip_Day__c == todayId) {
-                    overview.todayShots.add(shot);
+            for (Media__c media : TripSelector.selectMedia(tripId)) {
+                if (media.Trip_Day__c == todayId) {
+                    overview.todayMedia.add(media);
                 }
             }
             return overview;
@@ -346,11 +346,11 @@ public with sharing class TripPlannerController {
                     itinerary.unscheduledPlaces.add(place);
                 }
             }
-            for (Content_Shot__c shot : TripSelector.selectShots(tripId)) {
-                if (shot.Trip_Day__c != null && daysById.containsKey(shot.Trip_Day__c)) {
-                    daysById.get(shot.Trip_Day__c).shots.add(shot);
+            for (Media__c media : TripSelector.selectMedia(tripId)) {
+                if (media.Trip_Day__c != null && daysById.containsKey(media.Trip_Day__c)) {
+                    daysById.get(media.Trip_Day__c).media.add(media);
                 } else {
-                    itinerary.unscheduledShots.add(shot);
+                    itinerary.unscheduledMedia.add(media);
                 }
             }
             return itinerary;
@@ -360,16 +360,16 @@ public with sharing class TripPlannerController {
     }
 
     /**
-     * Assigns a booking, place, or shot to a trip day, or clears the day when tripDayId is null.
+     * Assigns a booking, place, or media record to a trip day, or clears the day when tripDayId is null.
      *
-     * @param recordId Booking, place, or shot Id.
-     * @param objectApiName Booking__c, Place_To_Visit__c, or Content_Shot__c.
+     * @param recordId Booking, place, or media Id.
+     * @param objectApiName Booking__c, Place_To_Visit__c, or Media__c.
      * @param tripDayId Day to assign, or null to unschedule.
      */
     @AuraEnabled
     public static void assignToDay(Id recordId, String objectApiName, Id tripDayId) {
         if (recordId == null || String.isBlank(objectApiName) || !ASSIGNABLE_OBJECTS.contains(objectApiName)) {
-            throw buildAuraException('Choose a booking, place, or shot to schedule.');
+            throw buildAuraException('Choose a booking, place, or media to schedule.');
         }
         try {
             String soql = 'SELECT Id, Trip__c FROM ' + objectApiName + ' WHERE Id = :recordId';
@@ -636,7 +636,7 @@ public with sharing class TripPlannerController {
 
     /**
      * Puts a planned trip on the calendar. Day 1 becomes the start date and every planned day keeps its bookings,
-     * places, and shots. Without an end date the trip keeps its planned length. A trip that is still an Idea moves
+     * places, and media. Without an end date the trip keeps its planned length. A trip that is still an Idea moves
      * to Planning.
      *
      * @param tripId Trip to date.
@@ -716,23 +716,23 @@ public with sharing class TripPlannerController {
 
     /**
      * @param tripId Parent trip.
-     * @return Shots for the trip.
+     * @return Media for the trip.
      */
     @AuraEnabled(cacheable=true)
-    public static List<Content_Shot__c> getShots(Id tripId) {
+    public static List<Media__c> getMedia(Id tripId) {
         if (tripId == null) {
             throw buildAuraException('Trip is required.');
         }
         try {
-            return TripSelector.selectShots(tripId);
+            return TripSelector.selectMedia(tripId);
         } catch (Exception ex) {
-            throw failure('Unable to load shots.', ex);
+            throw failure('Unable to load media.', ex);
         }
     }
 
     /**
      * @param tripId Parent trip.
-     * @return Packing items and trips available to copy from.
+     * @return Packing items and the packing lists that can be added.
      */
     @AuraEnabled(cacheable=true)
     public static PackingBoardDTO getPackingBoard(Id tripId) {
@@ -742,7 +742,7 @@ public with sharing class TripPlannerController {
         try {
             PackingBoardDTO board = new PackingBoardDTO();
             board.items = TripSelector.selectPacking(tripId);
-            board.copySources = TripSelector.selectCopySources(tripId, 20);
+            board.packingLists = TripSelector.selectPackingLists(50);
             return board;
         } catch (Exception ex) {
             throw failure('Unable to load the packing list.', ex);
@@ -922,58 +922,58 @@ public with sharing class TripPlannerController {
     }
 
     /**
-     * Creates a shot on a trip. The day is optional.
+     * Creates a media record on a trip. The day is optional.
      *
      * @param tripId Parent trip.
-     * @param shotName Shot name.
+     * @param mediaName Media name.
      * @param format Short, video, photo, timelapse, or drone.
      * @param platform Optional platform.
      * @param hook Optional opening idea.
      * @param tripDayId Optional trip day.
-     * @return New shot Id.
+     * @return New media Id.
      */
     @AuraEnabled
-    public static Id createShot(
+    public static Id createMedia(
         Id tripId,
-        String shotName,
+        String mediaName,
         String format,
         String platform,
         String hook,
         Id tripDayId
     ) {
-        if (tripId == null || String.isBlank(shotName)) {
-            throw buildAuraException('Enter a shot name.');
+        if (tripId == null || String.isBlank(mediaName)) {
+            throw buildAuraException('Enter a media name.');
         }
         try {
-            Content_Shot__c shot = new Content_Shot__c(
+            Media__c media = new Media__c(
                 Trip__c = tripId,
-                Name = shotName.trim(),
+                Name = mediaName.trim(),
                 Format__c = String.isBlank(format) ? 'Short/Reel' : format,
                 Platform__c = blankToNull(platform),
                 Hook__c = blankToNull(hook),
                 Status__c = 'Idea',
                 Trip_Day__c = tripDayId
             );
-            Database.insert(shot, AccessLevel.USER_MODE);
-            return shot.Id;
+            Database.insert(media, AccessLevel.USER_MODE);
+            return media.Id;
         } catch (Exception ex) {
-            throw failure('Unable to add that shot.', ex);
+            throw failure('Unable to add that media.', ex);
         }
     }
 
     /**
-     * @param shotId Shot to update.
+     * @param mediaId Media to update.
      * @param status New status value.
      */
     @AuraEnabled
-    public static void updateShotStatus(Id shotId, String status) {
-        if (shotId == null || String.isBlank(status)) {
-            throw buildAuraException('Choose a shot and a status.');
+    public static void updateMediaStatus(Id mediaId, String status) {
+        if (mediaId == null || String.isBlank(status)) {
+            throw buildAuraException('Choose a media and a status.');
         }
         try {
-            Database.update(new Content_Shot__c(Id = shotId, Status__c = status), AccessLevel.USER_MODE);
+            Database.update(new Media__c(Id = mediaId, Status__c = status), AccessLevel.USER_MODE);
         } catch (Exception ex) {
-            throw failure('Unable to update that shot.', ex);
+            throw failure('Unable to update that media.', ex);
         }
     }
 
@@ -999,37 +999,43 @@ public with sharing class TripPlannerController {
     }
 
     /**
-     * Copies packing items onto another trip, skipping names that already exist. Copied items are unpacked.
+     * Adds the items of one or more packing lists to a trip, unpacked. Items whose name is already on the trip are
+     * skipped, so adding overlapping lists never creates duplicates.
      *
-     * @param sourceTripId Trip to copy from.
-     * @param targetTripId Trip to copy onto.
-     * @return How many items were copied.
+     * @param packingListIds Packing lists to add.
+     * @param tripId Trip to add them to.
+     * @return How many items were added.
      */
     @AuraEnabled
-    public static Integer copyPackingList(Id sourceTripId, Id targetTripId) {
-        if (sourceTripId == null || targetTripId == null) {
-            throw buildAuraException('Choose a source trip and a destination trip.');
+    public static Integer addPackingLists(List<Id> packingListIds, Id tripId) {
+        if (tripId == null) {
+            throw buildAuraException('Trip is required.');
         }
-        if (sourceTripId == targetTripId) {
-            throw buildAuraException('Choose a different trip to copy from.');
+        Set<Id> listIds = new Set<Id>();
+        if (packingListIds != null) {
+            listIds.addAll(packingListIds);
+            listIds.remove(null);
+        }
+        if (listIds.isEmpty()) {
+            throw buildAuraException('Choose at least one packing list.');
         }
         try {
             Set<String> existingNames = new Set<String>();
-            for (Packing_Item__c item : TripSelector.selectPacking(targetTripId)) {
-                existingNames.add(item.Name == null ? '' : item.Name.toLowerCase());
+            for (Packing_Item__c item : TripSelector.selectPacking(tripId)) {
+                existingNames.add(item.Name == null ? '' : item.Name.trim().toLowerCase());
             }
             List<Packing_Item__c> copies = new List<Packing_Item__c>();
-            for (Packing_Item__c item : TripSelector.selectPacking(sourceTripId)) {
-                String key = item.Name == null ? '' : item.Name.toLowerCase();
+            for (Packing_List_Item__c item : TripSelector.selectPackingListItems(listIds)) {
+                String key = item.Name == null ? '' : item.Name.trim().toLowerCase();
                 if (existingNames.contains(key)) {
                     continue;
                 }
                 copies.add(
                     new Packing_Item__c(
-                        Trip__c = targetTripId,
-                        Name = item.Name,
-                        Category__c = item.Category__c,
-                        Quantity__c = item.Quantity__c,
+                        Trip__c = tripId,
+                        Name = item.Name.trim(),
+                        Category__c = String.isBlank(item.Category__c) ? 'Misc' : item.Category__c,
+                        Quantity__c = item.Quantity__c == null || item.Quantity__c <= 0 ? 1 : item.Quantity__c,
                         Sort_Order__c = item.Sort_Order__c,
                         Is_Packed__c = false
                     )
@@ -1041,7 +1047,7 @@ public with sharing class TripPlannerController {
             }
             return copies.size();
         } catch (Exception ex) {
-            throw failure('Unable to copy the packing list.', ex);
+            throw failure('Unable to add the packing list.', ex);
         }
     }
 

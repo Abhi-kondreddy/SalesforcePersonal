@@ -77,7 +77,7 @@ export default class TripRecap extends LightningElement {
         const r = this.recap;
         return [
             { key: 'places', label: 'Places visited', display: `${r.placesVisited} of ${r.placesPlanned}`, value: percent(r.placesVisited, r.placesPlanned) },
-            { key: 'shots', label: 'Shots done', display: `${r.shotsDone} of ${r.shotsPlanned}`, value: percent(r.shotsDone, r.shotsPlanned) },
+            { key: 'media', label: 'Media captured', display: `${r.mediaDone} of ${r.mediaPlanned}`, value: percent(r.mediaDone, r.mediaPlanned) },
             { key: 'todos', label: 'To-dos done', display: `${r.todosDone} of ${r.todosTotal}`, value: percent(r.todosDone, r.todosTotal) }
         ];
     }

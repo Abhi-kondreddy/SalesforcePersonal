@@ -5,7 +5,7 @@ import { registerRefreshHandler, unregisterRefreshHandler } from 'lightning/refr
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import CURRENCY from '@salesforce/i18n/currency';
 import getHome from '@salesforce/apex/TripPlannerController.getHome';
-import updateShotStatus from '@salesforce/apex/TripPlannerController.updateShotStatus';
+import updateMediaStatus from '@salesforce/apex/TripPlannerController.updateMediaStatus';
 import setToDoStatus from '@salesforce/apex/TripPlannerController.setToDoStatus';
 
 export default class TripDashboard extends NavigationMixin(LightningElement) {
@@ -62,7 +62,7 @@ export default class TripDashboard extends NavigationMixin(LightningElement) {
                 budgetStyle: `width: ${Math.min(used, 100)}%;`,
                 budgetClass: used >= 100 ? 'bar-fill over' : 'bar-fill',
                 places: `${trip.Places_Visited__c || 0} / ${trip.Places_Count__c || 0} places`,
-                shots: `${trip.Shots_Done__c || 0} / ${trip.Shots_Planned__c || 0} shots`,
+                media: `${trip.Media_Done__c || 0} / ${trip.Media_Planned__c || 0} media`,
                 spent: trip.Total_Spent__c || 0,
                 budget: trip.Total_Budget__c || 0
             };
@@ -91,18 +91,18 @@ export default class TripDashboard extends NavigationMixin(LightningElement) {
                 meta: [row.Priority__c, row.Category__c].filter(Boolean).join(' · '),
                 done: row.Status__c === 'Visited' || row.Status__c === 'Skipped'
             })),
-            shots: (overview.todayShots || []).map((row) => ({
+            media: (overview.todayMedia || []).map((row) => ({
                 id: row.Id,
                 title: row.Name,
                 meta: [row.Format__c, row.Platform__c].filter(Boolean).join(' · '),
                 hook: row.Hook__c,
                 done: row.Is_Complete__c === true,
-                actionLabel: row.Is_Complete__c ? 'Shot' : 'Mark shot'
+                actionLabel: row.Is_Complete__c ? 'Captured' : 'Mark captured'
             })),
             hasBookings: (overview.todayBookings || []).length > 0,
             hasTodos: (overview.todayTodos || []).length > 0,
             hasPlaces: (overview.todayPlaces || []).length > 0,
-            hasShots: (overview.todayShots || []).length > 0,
+            hasMedia: (overview.todayMedia || []).length > 0,
             packing: `${overview.packingPacked || 0} / ${overview.packingTotal || 0} packed`,
             remaining: trip.Budget_Remaining__c || 0,
             tripId: trip.Id
@@ -207,12 +207,12 @@ export default class TripDashboard extends NavigationMixin(LightningElement) {
         }
     }
 
-    async markShot(event) {
+    async markCaptured(event) {
         try {
-            await updateShotStatus({ shotId: event.currentTarget.dataset.id, status: 'Shot' });
+            await updateMediaStatus({ mediaId: event.currentTarget.dataset.id, status: 'Captured' });
             await this.refreshHome();
         } catch (error) {
-            this.toast('Could not update the shot', error?.body?.message || 'Try again.');
+            this.toast('Could not update the media', error?.body?.message || 'Try again.');
         }
     }
 

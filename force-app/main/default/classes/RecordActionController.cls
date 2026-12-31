@@ -100,10 +100,10 @@ public with sharing class RecordActionController {
                     PostedContentController.linkPost(requireId(value, 'Choose a posted video.'), recordId);
                     return message('The posted video is linked to this idea.');
                 }
-                when 'shot.shot', 'shot.edited', 'shot.posted' {
+                when 'media.captured', 'media.edited', 'media.posted' {
                     String status = action.substringAfter('.').capitalize();
-                    TripPlannerController.updateShotStatus(recordId, status);
-                    return message('Shot marked ' + status.toLowerCase() + '.');
+                    TripPlannerController.updateMediaStatus(recordId, status);
+                    return message('Marked ' + status.toLowerCase() + '.');
                 }
                 when 'post.open' {
                     Posted_Content__c post = [SELECT Post_Url__c FROM Posted_Content__c WHERE Id = :recordId WITH SYSTEM_MODE];
@@ -137,9 +137,15 @@ public with sharing class RecordActionController {
                 when 'trip.complete' {
                     return setTripStatus(recordId, 'Completed', 'Welcome back. The trip is completed.');
                 }
-                when 'trip.copyPacking' {
-                    Integer copied = TripPlannerController.copyPackingList(requireId(value, 'Choose a trip to copy from.'), recordId);
-                    return message(copied == 1 ? 'Copied 1 packing item.' : 'Copied ' + copied + ' packing items.');
+                when 'trip.addPackingList' {
+                    Integer added = TripPlannerController.addPackingLists(
+                        new List<Id>{ requireId(value, 'Choose a packing list.') },
+                        recordId
+                    );
+                    if (added == 0) {
+                        return message('Everything on that list is already on this trip.');
+                    }
+                    return message(added == 1 ? 'Added 1 packing item.' : 'Added ' + added + ' packing items.');
                 }
                 when 'booking.paid' {
                     Booking__c booking = new Booking__c(Id = recordId, Payment_Status__c = 'Paid');
@@ -183,7 +189,7 @@ public with sharing class RecordActionController {
 
     /**
      * @param recordId Record on the page.
-     * @param kind Picker to fill: idea.linkPost, post.linkIdea, trip.copyPacking, or booking.paid.
+     * @param kind Picker to fill: idea.linkPost, post.linkIdea, trip.addPackingList, or booking.paid.
      * @return Choices for the picker.
      */
     @AuraEnabled
@@ -214,19 +220,10 @@ public with sharing class RecordActionController {
                 ]) {
                     options.add(new Option(idea.Name + ' (' + idea.Stage__c + ')', idea.Id));
                 }
-            } else if (kind == 'trip.copyPacking') {
-                for (Trip__c trip : [
-                    SELECT Id, Name, Start_Date__c, (SELECT Id FROM Packing_Items__r LIMIT 1)
-                    FROM Trip__c
-                    WHERE Id != :recordId
-                    WITH SYSTEM_MODE
-                    ORDER BY Start_Date__c DESC NULLS LAST
-                    LIMIT 200
-                ]) {
-                    if (!trip.Packing_Items__r.isEmpty()) {
-                        String day = trip.Start_Date__c == null ? '' : ' (' + Datetime.newInstance(trip.Start_Date__c, Time.newInstance(0, 0, 0, 0)).format('MMM yyyy') + ')';
-                        options.add(new Option(trip.Name + day, trip.Id));
-                    }
+            } else if (kind == 'trip.addPackingList') {
+                for (Packing_List__c packingList : TripSelector.selectPackingLists(100)) {
+                    Integer count = packingList.Item_Count__c == null ? 0 : packingList.Item_Count__c.intValue();
+                    options.add(new Option(packingList.Name + ' (' + count + (count == 1 ? ' item)' : ' items)'), packingList.Id));
                 }
             } else if (kind == 'booking.paid') {
                 Booking__c booking = [SELECT Paid_From_Account__c, Paid_From_Account__r.Name FROM Booking__c WHERE Id = :recordId WITH SYSTEM_MODE];

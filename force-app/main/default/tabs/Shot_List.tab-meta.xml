@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>All planned videos, shorts, and photos across trips.</description>
-    <flexiPage>Shot_List</flexiPage>
-    <label>Shot List</label>
-    <motif>Custom102: TV Widescreen</motif>
-</CustomTab>

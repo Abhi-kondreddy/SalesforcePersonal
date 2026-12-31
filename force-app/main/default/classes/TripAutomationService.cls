@@ -122,7 +122,7 @@ public with sharing class TripAutomationService {
                 } else {
                     TrackerNotificationService.notifyOwner(
                         'Welcome back from ' + place,
-                        'The trip is marked completed. Open it for your recap: spend against budget, places, and shots.',
+                        'The trip is marked completed. Open it for your recap: spend against budget, places, and media.',
                         trip.Id
                     );
                 }

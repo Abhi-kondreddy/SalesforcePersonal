@@ -1,7 +1,7 @@
 /**
  * Keeps one Trip_Day__c per day number for each trip. A trip without dates gets Planned_Days__c undated days so it
  * can be planned as Day 1, Day 2, and so on. Once the trip has dates, Day N is dated Start_Date__c + (N - 1), so
- * moving the trip re-dates every day in place and its bookings, places, and shots stay on the same day of the trip.
+ * moving the trip re-dates every day in place and its bookings, places, and media stay on the same day of the trip.
  * Growing the trip adds days at the end; shrinking it removes days from the end.
  */
 public with sharing class TripDayGeneratorService {

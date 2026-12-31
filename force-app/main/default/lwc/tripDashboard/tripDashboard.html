@@ -49,11 +49,11 @@
                     <p lwc:else class="empty">No places on today's list.</p>
                 </section>
 
-                <section class="day-list" aria-label="Today's shots, videos, and photos">
-                    <h2 class="section-title">Shots, videos and photos</h2>
-                    <template lwc:if={active.hasShots}>
-                        <template for:each={active.shots} for:item="row">
-                            <article key={row.id} class="shot-row">
+                <section class="day-list" aria-label="Today's media: videos and photos">
+                    <h2 class="section-title">Media: videos and photos</h2>
+                    <template lwc:if={active.hasMedia}>
+                        <template for:each={active.media} for:item="row">
+                            <article key={row.id} class="media-row">
                                 <div>
                                     <p class="row-title">{row.title}</p>
                                     <p class="row-meta">{row.meta}</p>
@@ -63,12 +63,12 @@
                                     label={row.actionLabel}
                                     data-id={row.id}
                                     disabled={row.done}
-                                    onclick={markShot}
+                                    onclick={markCaptured}
                                 ></lightning-button>
                             </article>
                         </template>
                     </template>
-                    <p lwc:else class="empty">No shots planned for today.</p>
+                    <p lwc:else class="empty">No media planned for today.</p>
                 </section>
 
                 <template lwc:if={active.hasBookings}>
@@ -112,7 +112,7 @@
                             </p>
                             <p class="dates">{trip.dates}</p>
                             <div class="bar" aria-hidden="true"><div class={trip.budgetClass} style={trip.budgetStyle}></div></div>
-                            <p class="meta">{trip.budgetLabel} · {trip.places} · {trip.shots}</p>
+                            <p class="meta">{trip.budgetLabel} · {trip.places} · {trip.media}</p>
                         </button>
                     </article>
                 </template>

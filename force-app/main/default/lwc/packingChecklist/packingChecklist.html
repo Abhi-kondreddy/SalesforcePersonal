@@ -8,12 +8,18 @@
                 <lightning-combobox label="Category" value={category} options={categoryOptions} onchange={handleCategory}></lightning-combobox>
                 <lightning-button label="Add item" onclick={addItem}></lightning-button>
             </div>
-            <template lwc:if={hasSources}>
+            <template lwc:if={hasLists}>
                 <div class="add-row">
-                    <lightning-combobox label="Copy from" value={sourceTripId} options={sourceOptions} onchange={handleSource}></lightning-combobox>
-                    <lightning-button label="Copy list" onclick={copyList}></lightning-button>
+                    <lightning-checkbox-group
+                        label="Add from your packing lists"
+                        options={listOptions}
+                        value={selectedListIds}
+                        onchange={handleLists}
+                    ></lightning-checkbox-group>
+                    <lightning-button label="Add selected" onclick={addLists} disabled={addListsDisabled}></lightning-button>
                 </div>
             </template>
+            <p lwc:else class="hint">Create reusable lists such as Basic Toiletries in the Packing Lists tab to add them here in one click.</p>
             <template for:each={groups} for:item="group">
                 <section key={group.label}>
                     <h2>{group.label}</h2>

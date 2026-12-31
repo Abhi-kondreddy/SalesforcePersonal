@@ -3,5 +3,5 @@
     <apiVersion>67.0</apiVersion>
     <isExposed>false</isExposed>
     <masterLabel>Trip Quick Create</masterLabel>
-    <description>Short form for adding a booking, place, or shot to the current trip.</description>
+    <description>Short form for adding a booking, place, or media to the current trip.</description>
 </LightningComponentBundle>

@@ -2,8 +2,8 @@
 <LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>67.0</apiVersion>
     <isExposed>true</isExposed>
-    <masterLabel>Copy Packing List</masterLabel>
-    <description>Record page button: Copy Packing List.</description>
+    <masterLabel>Add Packing List</masterLabel>
+    <description>Record page button: Add Packing List.</description>
     <targets>
         <target>lightning__RecordAction</target>
     </targets>

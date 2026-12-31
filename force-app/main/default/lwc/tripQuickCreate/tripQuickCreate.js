@@ -2,13 +2,13 @@ import { LightningElement, api } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import createBooking from '@salesforce/apex/TripPlannerController.createBooking';
 import createPlace from '@salesforce/apex/TripPlannerController.createPlace';
-import createShot from '@salesforce/apex/TripPlannerController.createShot';
+import createMedia from '@salesforce/apex/TripPlannerController.createMedia';
 import getSpendTypes from '@salesforce/apex/TripPlannerController.getSpendTypes';
 
 const BUTTONS = {
     booking: 'New booking',
     place: 'Add place',
-    shot: 'Add shot',
+    media: 'Add media',
     any: 'Add to itinerary'
 };
 
@@ -31,7 +31,7 @@ export default class TripQuickCreate extends LightningElement {
     kindOptions = [
         { label: 'Booking', value: 'booking' },
         { label: 'Place', value: 'place' },
-        { label: 'Shot', value: 'shot' }
+        { label: 'Media', value: 'media' }
     ];
     bookingTypes = ['Flight', 'Hotel', 'Train', 'Car Rental', 'Tour', 'Restaurant'].map((value) => ({
         label: value,
@@ -65,8 +65,8 @@ export default class TripQuickCreate extends LightningElement {
         return this.activeKind === 'place';
     }
 
-    get isShot() {
-        return this.activeKind === 'shot';
+    get isMedia() {
+        return this.activeKind === 'media';
     }
 
     get choiceOptions() {
@@ -104,7 +104,7 @@ export default class TripQuickCreate extends LightningElement {
     }
 
     get secondIsPicklist() {
-        return this.isPlace || this.isShot;
+        return this.isPlace || this.isMedia;
     }
 
     get hasDays() {
@@ -115,7 +115,7 @@ export default class TripQuickCreate extends LightningElement {
         this.open = !this.open;
         if (this.open && !this.choice) {
             this.choice = this.choiceOptions[0].value;
-            this.second = this.isPlace ? 'Sight' : this.isShot ? 'Instagram' : '';
+            this.second = this.isPlace ? 'Sight' : this.isMedia ? 'Instagram' : '';
         }
         if (this.open && this.recordId) {
             await this.loadSpendTypes();
@@ -184,9 +184,9 @@ export default class TripQuickCreate extends LightningElement {
                     tripDayId: dayId
                 });
             } else {
-                await createShot({
+                await createMedia({
                     tripId: this.recordId,
-                    shotName: this.name,
+                    mediaName: this.name,
                     format: this.choice,
                     platform: this.second,
                     hook: null,

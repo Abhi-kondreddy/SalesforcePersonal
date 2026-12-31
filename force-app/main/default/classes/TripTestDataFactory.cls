@@ -80,22 +80,22 @@ public class TripTestDataFactory {
 
     /**
      * @param tripId Parent trip.
-     * @param shotName Shot name.
-     * @param status Shot status.
+     * @param mediaName Media name.
+     * @param status Media status.
      * @param doInsert Whether to insert.
-     * @return The shot.
+     * @return The media record.
      */
-    public static Content_Shot__c createShot(Id tripId, String shotName, String status, Boolean doInsert) {
-        Content_Shot__c shot = new Content_Shot__c(
+    public static Media__c createMedia(Id tripId, String mediaName, String status, Boolean doInsert) {
+        Media__c media = new Media__c(
             Trip__c = tripId,
-            Name = shotName,
+            Name = mediaName,
             Format__c = 'Short/Reel',
             Status__c = status
         );
         if (doInsert) {
-            insert shot;
+            insert media;
         }
-        return shot;
+        return media;
     }
 
     /**
@@ -140,5 +140,33 @@ public class TripTestDataFactory {
             insert item;
         }
         return item;
+    }
+
+    /**
+     * Creates and inserts a reusable packing list with one item per name.
+     *
+     * @param listName Packing list name.
+     * @param category Category for every item.
+     * @param itemNames Item names, in sort order.
+     * @return The packing list.
+     */
+    public static Packing_List__c createPackingList(String listName, String category, List<String> itemNames) {
+        Packing_List__c packingList = new Packing_List__c(Name = listName);
+        insert packingList;
+        List<Packing_List_Item__c> items = new List<Packing_List_Item__c>();
+        Integer order = 1;
+        for (String itemName : itemNames) {
+            items.add(
+                new Packing_List_Item__c(
+                    Packing_List__c = packingList.Id,
+                    Name = itemName,
+                    Category__c = category,
+                    Quantity__c = 1,
+                    Sort_Order__c = order++
+                )
+            );
+        }
+        insert items;
+        return packingList;
     }
 }

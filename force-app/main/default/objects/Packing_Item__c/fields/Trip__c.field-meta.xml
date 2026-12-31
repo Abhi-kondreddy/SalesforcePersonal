@@ -2,7 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Trip__c</fullName>
     <description>Trip this item is packed for.</description>
-    <inlineHelpText>Copy a previous trip to start a new list.</inlineHelpText>
+    <inlineHelpText>Add one of your packing lists to fill this quickly.</inlineHelpText>
     <label>Trip</label>
     <referenceTo>Trip__c</referenceTo>
     <relationshipLabel>Packing Items</relationshipLabel>

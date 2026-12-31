@@ -3,7 +3,7 @@
     <apiVersion>67.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Trip Recap</masterLabel>
-    <description>After the trip: spend against budget, spend by type, biggest expenses, places, shots, and to-dos.</description>
+    <description>After the trip: spend against budget, spend by type, biggest expenses, places, media, and to-dos.</description>
     <targets>
         <target>lightning__RecordPage</target>
     </targets>

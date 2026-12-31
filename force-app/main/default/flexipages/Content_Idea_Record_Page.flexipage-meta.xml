@@ -265,7 +265,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListApiName</name>
-                    <value>Content_Shots__r</value>
+                    <value>Media__r</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListComponentOverride</name>
@@ -280,7 +280,7 @@
                     <value>true</value>
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
-                <identifier>rel_content_shots__r</identifier>
+                <identifier>rel_media__r</identifier>
             </componentInstance>
         </itemInstances>
         <name>relatedFacet</name>

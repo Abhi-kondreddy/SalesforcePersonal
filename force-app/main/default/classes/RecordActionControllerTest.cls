@@ -145,15 +145,14 @@ private class RecordActionControllerTest {
     }
 
     @isTest
-    static void tripBookingPlaceAndShotButtons() {
+    static void tripBookingPlaceAndMediaButtons() {
         Trip__c trip = TripTestDataFactory.createTrip('Goa', Date.today().addDays(5), Date.today().addDays(8), 20000, true);
-        Trip__c previous = TripTestDataFactory.createTrip('Manali', Date.today().addDays(-60), Date.today().addDays(-55), 15000, true);
-        TripTestDataFactory.createPackingItem(previous.Id, 'Sunscreen', 'Toiletries', true);
-        TripTestDataFactory.createPackingItem(previous.Id, 'Charger', 'Electronics', true);
+        Packing_List__c toiletries = TripTestDataFactory.createPackingList('Basic Toiletries', 'Toiletries', new List<String>{ 'Sunscreen', 'Toothpaste' });
+        insert new Packing_List__c(Name = 'Empty list');
         Booking__c booking = TripTestDataFactory.createBooking(trip.Id, 'Flight', 'Flight', 5000, true);
         Place_To_Visit__c place = TripTestDataFactory.createPlace(trip.Id, 'Fort Aguada', true);
         Place_To_Visit__c skipped = TripTestDataFactory.createPlace(trip.Id, 'Casino', true);
-        Content_Shot__c shot = TripTestDataFactory.createShot(trip.Id, 'Sunset', 'Planned', true);
+        Media__c media = TripTestDataFactory.createMedia(trip.Id, 'Sunset', 'Planned', true);
 
         Test.startTest();
         RecordActionController.run(trip.Id, 'trip.start', null);
@@ -161,9 +160,15 @@ private class RecordActionControllerTest {
         RecordActionController.run(trip.Id, 'trip.complete', null);
         System.assertEquals('Completed', [SELECT Status__c FROM Trip__c WHERE Id = :trip.Id].Status__c);
 
-        List<RecordActionController.Option> sources = RecordActionController.getOptions(trip.Id, 'trip.copyPacking');
-        System.assertEquals(1, sources.size());
-        System.assertEquals('Copied 2 packing items.', RecordActionController.run(trip.Id, 'trip.copyPacking', sources[0].value).message);
+        List<RecordActionController.Option> lists = RecordActionController.getOptions(trip.Id, 'trip.addPackingList');
+        System.assertEquals(1, lists.size(), 'Lists without items are not offered');
+        System.assertEquals('Basic Toiletries (2 items)', lists[0].label);
+        System.assertEquals(toiletries.Id, lists[0].value);
+        System.assertEquals('Added 2 packing items.', RecordActionController.run(trip.Id, 'trip.addPackingList', lists[0].value).message);
+        System.assertEquals(
+            'Everything on that list is already on this trip.',
+            RecordActionController.run(trip.Id, 'trip.addPackingList', lists[0].value).message
+        );
 
         RecordActionController.run(booking.Id, 'booking.paid', null);
         System.assertEquals('Paid', [SELECT Payment_Status__c FROM Booking__c WHERE Id = :booking.Id].Payment_Status__c);
@@ -175,11 +180,11 @@ private class RecordActionControllerTest {
         RecordActionController.run(skipped.Id, 'place.skip', null);
         System.assertEquals('Skipped', [SELECT Status__c FROM Place_To_Visit__c WHERE Id = :skipped.Id].Status__c);
 
-        RecordActionController.run(shot.Id, 'shot.shot', null);
-        System.assertEquals('Shot', [SELECT Status__c FROM Content_Shot__c WHERE Id = :shot.Id].Status__c);
-        RecordActionController.run(shot.Id, 'shot.edited', null);
-        RecordActionController.run(shot.Id, 'shot.posted', null);
-        System.assertEquals('Posted', [SELECT Status__c FROM Content_Shot__c WHERE Id = :shot.Id].Status__c);
+        RecordActionController.run(media.Id, 'media.captured', null);
+        System.assertEquals('Captured', [SELECT Status__c FROM Media__c WHERE Id = :media.Id].Status__c);
+        RecordActionController.run(media.Id, 'media.edited', null);
+        RecordActionController.run(media.Id, 'media.posted', null);
+        System.assertEquals('Posted', [SELECT Status__c FROM Media__c WHERE Id = :media.Id].Status__c);
         Test.stopTest();
     }
 

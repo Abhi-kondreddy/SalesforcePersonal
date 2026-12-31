@@ -21,7 +21,7 @@ jest.mock(
 jest.mock('@salesforce/apex/TripPlannerController.logTripExpense', () => ({ default: jest.fn() }), { virtual: true });
 jest.mock('@salesforce/apex/TripPlannerController.getSpendTypes', () => ({ default: jest.fn() }), { virtual: true });
 jest.mock('@salesforce/apex/TripPlannerController.createSpendType', () => ({ default: jest.fn() }), { virtual: true });
-jest.mock('@salesforce/apex/TripPlannerController.updateShotStatus', () => ({ default: jest.fn() }), { virtual: true });
+jest.mock('@salesforce/apex/TripPlannerController.updateMediaStatus', () => ({ default: jest.fn() }), { virtual: true });
 jest.mock('@salesforce/apex/TripPlannerController.setToDoStatus', () => ({ default: jest.fn() }), { virtual: true });
 
 describe('c-trip-dashboard', () => {
@@ -50,8 +50,8 @@ describe('c-trip-dashboard', () => {
                     Total_Spent__c: 250,
                     Places_Visited__c: 1,
                     Places_Count__c: 3,
-                    Shots_Done__c: 0,
-                    Shots_Planned__c: 2
+                    Media_Done__c: 0,
+                    Media_Planned__c: 2
                 }
             ],
             activeOverview: {
@@ -64,7 +64,7 @@ describe('c-trip-dashboard', () => {
                 today: { Id: 'd1', Name: 'Day 2 - 2026-06-02' },
                 todayBookings: [{ Id: 'b1', Name: 'Shinkansen', Booking_Type__c: 'Train' }],
                 todayPlaces: [{ Id: 'p1', Name: 'Fushimi Inari', Priority__c: 'Must See', Category__c: 'Sight', Status__c: 'Scheduled' }],
-                todayShots: [
+                todayMedia: [
                     {
                         Id: 's1',
                         Name: 'Torii walk',
@@ -85,7 +85,7 @@ describe('c-trip-dashboard', () => {
         expect(element.shadowRoot.querySelector('c-quick-trip-expense-logger')).not.toBeNull();
         expect(text).toContain("Today's to-do");
         expect(text).toContain('Fushimi Inari');
-        expect(text).toContain('Shots, videos and photos');
+        expect(text).toContain('Media: videos and photos');
         expect(text).toContain('Torii walk');
         expect(text).toContain('1 / 4 packed');
     });

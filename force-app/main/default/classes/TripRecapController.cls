@@ -1,5 +1,5 @@
 /**
- * Summarizes a trip after it ends: spend against budget, places, shots, and to-dos.
+ * Summarizes a trip after it ends: spend against budget, places, media, and to-dos.
  */
 public with sharing class TripRecapController {
     private static final Integer TOP_EXPENSES = 5;
@@ -17,7 +17,7 @@ public with sharing class TripRecapController {
             List<Trip__c> trips = [
                 SELECT Id, Name, Destination__c, Status__c, Start_Date__c, End_Date__c, Duration_Days__c,
                     Total_Budget__c, Total_Spent__c, Booked_Cost__c, Places_Count__c, Places_Visited__c,
-                    Shots_Planned__c, Shots_Done__c
+                    Media_Planned__c, Media_Done__c
                 FROM Trip__c
                 WHERE Id = :tripId
                 WITH USER_MODE
@@ -37,8 +37,8 @@ public with sharing class TripRecapController {
             recap.spendPerDay = recap.days > 0 ? (recap.totalSpent / recap.days).setScale(0) : recap.totalSpent;
             recap.placesVisited = zero(trip.Places_Visited__c).intValue();
             recap.placesPlanned = zero(trip.Places_Count__c).intValue();
-            recap.shotsDone = zero(trip.Shots_Done__c).intValue();
-            recap.shotsPlanned = zero(trip.Shots_Planned__c).intValue();
+            recap.mediaDone = zero(trip.Media_Done__c).intValue();
+            recap.mediaPlanned = zero(trip.Media_Planned__c).intValue();
 
             for (AggregateResult row : [
                 SELECT Status__c status, COUNT(Id) total
@@ -127,8 +127,8 @@ public with sharing class TripRecapController {
         @AuraEnabled public Decimal spendPerDay;
         @AuraEnabled public Integer placesVisited;
         @AuraEnabled public Integer placesPlanned;
-        @AuraEnabled public Integer shotsDone;
-        @AuraEnabled public Integer shotsPlanned;
+        @AuraEnabled public Integer mediaDone;
+        @AuraEnabled public Integer mediaPlanned;
         @AuraEnabled public Integer todosDone = 0;
         @AuraEnabled public Integer todosTotal = 0;
         @AuraEnabled public List<SpendRowDTO> bySpendType = new List<SpendRowDTO>();
